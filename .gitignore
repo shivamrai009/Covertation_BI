@@ -1,0 +1,64 @@
+# --- Secrets (never commit) ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# --- Python ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# --- Local data & indexes (rebuild with scripts/) ---
+chunks.db
+chunks.db-journal
+.chromadb/
+.cache/
+
+# --- Customer / export data (optional: remove line to commit a sample) ---
+data/conversations.json
+data/*.json
+!data/.gitkeep
+
+# --- Node / Next.js ---
+web/node_modules/
+web/.next/
+web/out/
+web/.turbo/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# --- OS & editors ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# --- Cursor (local IDE) ---
+.cursor/
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Model download caches (HuggingFace etc., outside .cache/) ---
+models/

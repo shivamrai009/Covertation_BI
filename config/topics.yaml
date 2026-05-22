@@ -1,0 +1,149 @@
+# Business taxonomy — edit keywords here, then run: python scripts/05_backfill_metadata.py
+# No re-embedding or re-chunking required for keyword-only changes.
+
+version: 3
+
+# Multilingual semantic prototypes for E5 topic classifier (any language / paraphrase).
+# Edit text, then: python scripts/05_backfill_metadata.py
+topic_prototypes:
+  home_loan: "home loan housing mortgage property loan ghar loan vasati veedu interest rate housing finance buying house"
+  emi_payment: "EMI monthly installment payment deduct double deduction kisht challan payment failed auto debit"
+  settlement: "loan settlement settle settled negotiated reduced payoff samjhauta settlement offer one time payment"
+  legal_escalation: "legal court lawyer police consumer forum legal notice litigation sue kanuni vakil"
+  account_closure: "close account account closure NOC zero balance loan closed khata band inactive account remove from credit report"
+  credit_score: "credit score cibil experian credit report improve increase score why score dropped rating bad"
+  harassment: "harassment threaten recovery agent abuse dhamki pareshan mirattal calling repeatedly"
+  subscription: "subscription subscribe cancel membership plan billing recurring charge"
+  reopen_issue: "reopen ticket same issue again follow up dubara phir se ticket id unresolved complaint"
+
+topics:
+  home_loan:
+    - "home loan"
+    - "housing"
+    - "mortgage"
+    - "property financ"
+    - "ghar loan"
+    - "घर"
+    - "गृह"
+    - "వసతి"
+    - "வீடு"
+  emi_payment:
+    - "emi"
+    - "equated monthly"
+    - "installment"
+    - "किस्त"
+    - "கிச்ச்"
+    - "payment deduct"
+    - "double deduct"
+    - "చెల్లింపు"
+    - "चुकौती"
+  settlement:
+    - "settle"
+    - "settlement"
+    - "settled"
+    - "समझौता"
+    - "सेटल"
+    - "సెటిల్"
+    - "சமரசம்"
+    - "negotiat"
+    - "कम राशि"
+  legal_escalation:
+    - "legal"
+    - "court"
+    - "lawyer"
+    - "police"
+    - "consumer forum"
+    - "कानूनी"
+    - "वकील"
+    - "చట్ట"
+    - "நீதிமன்ற"
+  account_closure:
+    - "account closure"
+    - "close account"
+    - "close my account"
+    - "close the account"
+    - "account close"
+    - "खाता बंद"
+    - "खाता बन्द"
+    - "account band"
+    - "loan account closure"
+    - "closure request"
+    - "NOC"
+    - "0 balance"
+    - "zero balance"
+    - "zombie account"
+    - "active dikh raha"
+    - "still active"
+    - "கணக்கு மூட"
+    - "ఖాతా మూసివేయ"
+  credit_score:
+    - "credit score"
+    - "credit report"
+    - "experian"
+    - "cibil"
+    - "क्रेडिट स्कोर"
+    - "क्रेडिट स्कोअर"
+    - "క్రెడిట్ స్కోర్"
+    - "கிரெடிட் ஸ்கோர்"
+    - "स्कोर बढ़"
+    - "स्कोर वाढ"
+    - "score improve"
+    - "score increase"
+  harassment:
+    - "harass"
+    - "threaten"
+    - "धमकी"
+    - "परेशान"
+    - "மிரட்டல்"
+  subscription:
+    - "subscription"
+    - "subscribe"
+    - "सब्सक्रिप्शन"
+  reopen_issue:
+    - "reopen"
+    - "again after"
+    - "ticket id"
+    - "फिर से"
+    - "dubara"
+    - "மீண்டும்"
+
+lenders:
+  SBI:
+    - "sbi"
+    - "state bank of india"
+  Bajaj:
+    - "bajaj"
+  CapFloat:
+    - "capfloat"
+    - "cap float"
+  KVB:
+    - "kvb"
+    - "karur vysya"
+  Poonawalla:
+    - "poonawalla"
+  Canara:
+    - "canara bank"
+  Union_Bank:
+    - "union bank"
+  AVA_Finance:
+    - "ava finance"
+  HDFC:
+    - "hdfc"
+  ICICI:
+    - "icici"
+  Axis:
+    - "axis"
+
+negative_sentiment:
+  - "frustrat"
+  - "angry"
+  - "threat"
+  - "harass"
+  - "धमकी"
+  - "गुस्सा"
+  - "परेशान"
+  - "बहुत गलत"
+  - "cheat"
+  - "fraud"
+  - "worst"
+  - "மிரட்ட"

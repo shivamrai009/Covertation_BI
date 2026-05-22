@@ -1,0 +1,13 @@
+# TREC-style human relevance judgments (v2 schema)
+# Populated by: python scripts/eval_merge_qrels.py
+#
+# version: 2
+# queries:
+#   query_id:
+#     relevances:
+#       user_id: grade   # 0=irrelevant, 1=weak, 2=relevant, 3=highly relevant
+
+version: 2
+description: Human relevance judgments for retrieval benchmark. Do not use oracle SQL as gold.
+created_at: null
+queries: {}

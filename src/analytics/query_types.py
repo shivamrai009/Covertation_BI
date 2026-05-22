@@ -1,0 +1,30 @@
+"""Query type taxonomy — decides execution engine before retrieval."""
+from __future__ import annotations
+
+# Engines
+ENGINE_ANALYTICS = "analytics"
+ENGINE_AGGREGATION = "aggregation"
+ENGINE_COUNT = "count"
+ENGINE_COHORT = "cohort"
+ENGINE_BEHAVIORAL = "behavioral"
+ENGINE_COMPARISON = "comparison"
+ENGINE_SEMANTIC = "semantic_discovery"
+ENGINE_SATISFACTION = "satisfaction"
+ENGINE_DRILLDOWN = "drilldown"
+
+# Query types
+DISCOVERY = "DISCOVERY"
+COUNT = "COUNT"
+AGGREGATION = "AGGREGATION"
+COMPARISON = "COMPARISON"
+TREND = "TREND"
+BEHAVIORAL = "BEHAVIORAL"
+COHORT = "COHORT"
+ANALYTICAL = "ANALYTICAL"
+ROOT_CAUSE = "ROOT_CAUSE"
+DRILLDOWN = "DRILLDOWN"
+SEMANTIC_DISCOVERY = "SEMANTIC_DISCOVERY"
+
+STRUCTURED_TYPES = frozenset({
+    ANALYTICAL, AGGREGATION, COUNT, BEHAVIORAL, COMPARISON, COHORT,
+})

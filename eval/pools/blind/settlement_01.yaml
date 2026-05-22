@@ -1,0 +1,409 @@
+query_id: settlement_01
+query: Find users discussing settlement offers
+instructions: 'Rate how relevant this customer evidence is to the query. Do not infer
+  system or rank. Grades: 0=irrelevant, 1=weak, 2=relevant, 3=highly relevant.'
+candidates:
+- slot_id: s_049fc3a65c
+  position: 1
+  evidence: 'Account XXXXXXXXXXXXXXXXXXXXXX4611 के लिए Active overdue on loan का final
+    summary बताइए।
+
+    Abhi koi loan mill sakta hai mujhe'
+- slot_id: s_c7eb378174
+  position: 2
+  evidence: 'HDFC Bank se settlement offer confirm ho gaya hai.
+
+    Hdfc team 2 ae 3 days call me
+
+    Aur koi sawaal nahi hai'
+- slot_id: s_1f7214cb2c
+  position: 3
+  evidence: Kaun sa app Mujhe confirm loan De sakta hai
+- slot_id: s_01b6d432f3
+  position: 4
+  evidence: 'Bajaj Finance Settled account ko Closed kaise karun?
+
+    Haan bana dijiye'
+- slot_id: s_4682856f79
+  position: 5
+  evidence: सेटलमेंट के बाद NOC कैसे मिलेगी?
+- slot_id: s_76d204019a
+  position: 6
+  evidence: '🥺😔
+
+    Nanage bete loan sigutila ela didader yele mota pavatisi clear madutide .. nanage
+    sala siguva loan mahiti kodutiraa
+
+    Nanage bete loan sigutila ela didader yele mota pavatisi clear madutide .. nanage
+    sala siguva loan mahiti kodutiraa
+
+    ನನಗೆ ಸಾಲ ನೀಡುವ ಲೆಂಡರ್‌ಗಳನ್ನು ಸೂಚಿಸಿ'
+- slot_id: s_f146df2e2b
+  position: 7
+  evidence: 'Personal loan ke liye best offers kya hain?
+
+    Lonechaheye
+
+    Mujehelpkaro'
+- slot_id: s_b66ecac178
+  position: 8
+  evidence: Royal Securities సెటిల్‌మెంట్ ఆఫర్ తగ్గించండి.
+- slot_id: s_9c273c1811
+  position: 9
+  evidence: Which 3 settled accounts are you talking about?
+- slot_id: s_2ccf3369aa
+  position: 10
+  evidence: 'How does a settled loan affect my score?
+
+    Haan, theek karwana hai'
+- slot_id: s_ad1f1f0bc5
+  position: 11
+  evidence: 'ମୋ loan settlement email ର status କଣ?
+
+    Poonawalla Fincorp ku puni email kariba?'
+- slot_id: s_963702aa65
+  position: 12
+  evidence: 'Dhruva mera loan mai interest rate kam kese hoga
+
+    .
+
+    क्रेडिट स्कोर कैसे बढ़ाएं?
+
+    हाँ, प्लान बताइए'
+- slot_id: s_ad0ce101d1
+  position: 13
+  evidence: 'कोटक बैंक सेटलमेंट का क्या अपडेट है?
+
+    27 May tak wait karte hain'
+- slot_id: s_a1466c93b8
+  position: 14
+  evidence: 'माझा क्रेडिट स्कोअर 750 पर्यंत कसा वाढेल?
+
+    Account [<-[GENERIC_ID][2]->] साठी Active overdue on loan चा final summary सांगा.'
+- slot_id: s_e459ee6de5
+  position: 15
+  evidence: 'ನನ್ನ ಕ್ರೆಡಿಟ್ ಸ್ಕೋರ್ ಎಷ್ಟು?
+
+    ನನ್ನ ಕ್ರೆಡಿಟ್ ಸ್ಕೋರ್ ಎಷ್ಟು?
+
+    ಇದು ಒಳ್ಳೆಯ ಸ್ಕೋರ್ ಅಲ್ವಾ?
+
+    ಸ್ಕೋರ್ ಸುಧಾರಿಸಲು ಬೇರೆ ಏನು ಮಾಡಬಹುದು?
+
+    Settled loan se score par kya asar hota hai?'
+- slot_id: s_47af6d7fcc
+  position: 16
+  evidence: 'IIFL loans ka galat balance theek karwao.
+
+    IIFL loans ka galat balance theek karwao.'
+- slot_id: s_6ed5b5f053
+  position: 17
+  evidence: 'Account XXXXXXXXXXXXXXXXXXXXXEC1D साठी Active overdue on loan चा final
+    summary सांगा.
+
+    Account [<-[GENERIC_ID][2]->] साठी Suit Filed Loan issue resolve start करायला
+    help करा.'
+- slot_id: s_ef44aaba62
+  position: 18
+  evidence: SBI Card settled status kaise theek hoga?
+- slot_id: s_eb66a808f9
+  position: 19
+  evidence: '.
+
+    Only tamil
+
+    நிலுவைத் தொகையைத் தீர்க்க வேண்டும்
+
+    அந்த இரண்டு வழிகள் என்ன?'
+- slot_id: s_3fd5d4a913
+  position: 20
+  evidence: Draft followup email for my issue with State Bank of India about Active
+    Overdue on Loan
+- slot_id: s_ea06051c37
+  position: 21
+  evidence: 'Hame settlement karana hai
+
+    1
+
+    Oolka AI Plus kaise madad kar sakta hai?'
+- slot_id: s_ef8c55fa0f
+  position: 22
+  evidence: 'Mera Score 800+ kaise hoga?
+
+    2
+
+    Iifl loan settlement'
+- slot_id: s_312f96e611
+  position: 23
+  evidence: HDFC settlement process kya hai?
+- slot_id: s_5047a096c4
+  position: 24
+  evidence: 'TVS Credit सेटलमेंट रिक्वेस्ट का क्या अपडेट है?
+
+    TVS Credit सेटलमेंट रिक्वेस्ट का क्या अपडेट है?'
+- slot_id: s_f2c79d7faf
+  position: 25
+  evidence: 'Settlement adagandi
+
+    Settlement adagandi
+
+    అవును, డ్రాఫ్ట్ చేయండి'
+- slot_id: s_ae5ee8d519
+  position: 26
+  evidence: 'ఇమెయిల్‌ను మళ్ళీ డ్రాఫ్ట్ చేయండి
+
+    నా స్కోర్ ఎంత పెరిగే అవకాశం ఉంది?
+
+    Mail send chesaka alanti response ledhu
+
+    అవును, పంపండి
+
+    Na loan lo a loan valla yekkuva cibil takkuva iytundhi'
+- slot_id: s_932d184ab9
+  position: 27
+  evidence: PHOENIX ARC ka settlement offer kya hai?
+- slot_id: s_f9eb70f92d
+  position: 28
+  evidence: 'Mera Score 800+ kaise hoga?
+
+    Sab apps try kar chuka hu kahin pe bhi loan nahi mil raha'
+- slot_id: s_1fedf20dfe
+  position: 29
+  evidence: 'Ye rha
+
+    Aapki taraf se koi call nhi aaya ki main sayyam loan ke bare me baat kr saku
+
+    Usme 14000 dikh rha hai....isiliye aap call kro aur sayyam loan me 578 rs main
+    pay kr doonga...but usme option de rha hai kewal 14000 rs dene ka'
+- slot_id: s_dba1e7359a
+  position: 30
+  evidence: 'HDB Settled Loan ko kaise theek karun
+
+    HDB Settled Loan ko kaise theek karun'
+- slot_id: s_27d091396d
+  position: 31
+  evidence: 'IDFC సెటిల్డ్ అకౌంట్ గురించి నాకు మరింత చెప్పండి.
+
+    IDFC సెటిల్డ్ అకౌంట్ స్టేటస్ ఎలా మార్చాలి?
+
+    అవును, టికెట్ రైజ్ చేయండి'
+- slot_id: s_ee037352ab
+  position: 32
+  evidence: 'ICICI Settled ଆକାଉଣ୍ଟ କିପରି ଠିକ୍ କରିବି?
+
+    ICICI Settled ଆକାଉଣ୍ଟ କିପରି ଠିକ୍ କରିବି?
+
+    Dear Mr.Sethi,'
+- slot_id: s_66a7e2cc55
+  position: 33
+  evidence: 'Dhruva mera loan mai interest rate kam kese hoga
+
+    Mera civil kitna hai or kaysy badhega'
+- slot_id: s_cb1fa99859
+  position: 34
+  evidence: 'আমার Settled অ্যাকাউন্টের কী আপডেট আছে?
+
+    Experian কখন উত্তর দেবে?
+
+    না, আর কোনো প্রশ্ন নেই'
+- slot_id: s_ecf5db03e7
+  position: 35
+  evidence: 'Aapke vanshon se baat karke Mera loan kam kara dijiye
+
+    Lekin do din [<-[LOCATION][2]->] karenge
+
+    Yah bataiye Kitna payment jama hai karna padega aapki Bansal mein'
+- slot_id: s_9bf3565cc9
+  position: 36
+  evidence: Dhruva mera loan mai interest rate kam kese hoga
+- slot_id: s_f28f8ffeed
+  position: 37
+  evidence: Draft followup email for my issue with YOGAKSHEMAM LOANS LIMITED about
+    Active Overdue on Loan
+- slot_id: s_ea25756e83
+  position: 38
+  evidence: Yes, I want to accept the AMEX settlement.
+- slot_id: s_589b39690b
+  position: 39
+  evidence: 'मैंने भेज दिया है
+
+    Haan, [<-[LOCATION][1]->]
+
+    Bajaj Finance लोन के बारे में और बताइए'
+- slot_id: s_7531929edf
+  position: 40
+  evidence: VAISHALI ಸಾಲದ ಬಾಕಿ ಪಾವತಿಸಲು ಸಹಾಯ ಮಾಡಿ.
+- slot_id: s_51de327bf7
+  position: 41
+  evidence: 'मला कर्ज घेण्यासाठी मदत करा.
+
+    उत्तम व्याजदर पर्याय निवडा'
+- slot_id: s_988149392f
+  position: 42
+  evidence: Sir jab is ladki ne settlement kra liya h toh mere credit report se hat
+    jayenge na asa na ho ki hate he nhi
+- slot_id: s_0cfe7185c4
+  position: 43
+  evidence: RBL బ్యాంక్ సెటిల్‌మెంట్ ఎలా చేయాలి?
+- slot_id: s_773dcc6bbd
+  position: 44
+  evidence: 'Final settlement
+
+    Final settlement
+
+    ఇమెయిల్ డ్రాఫ్ట్ చేయండి'
+- slot_id: s_febaa38ba3
+  position: 45
+  evidence: 'कोई और लेंडर बताएँ जो मुझे लोन दे सके
+
+    पर्सनल लोन क्यों नहीं मिल रहा है?'
+- slot_id: s_501e6b23ee
+  position: 46
+  evidence: 'Settled ಖಾತೆಗಳು ಸ್ಕೋರ್ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತವೆ?
+
+    ಯಾವ ಸಾಲದಾತರನ್ನು ಸಂಪರ್ಕಿಸಬೇಕು?
+
+    HARI AND COMPANY ಗೆ ಹೇಗೆ ಸಂಪರ್ಕಿಸುವುದು?
+
+    ಇಲ್ಲ, ಬೇರೆ ಪ್ರಶ್ನೆಗಳಿಲ್ಲ'
+- slot_id: s_c3c103b31a
+  position: 47
+  evidence: Dhruva mera loan mai interest rate kam kese hoga
+- slot_id: s_cd74761e85
+  position: 48
+  evidence: 'Explain Mere Sayyam overdue ko solve karne me help karre in the same
+    language as above!
+
+    Ye lone close ho gaya hai fir kyu msg aa raha hai
+
+    क्या यह सेटलमेंट के बाद का बैलेंस है?'
+- slot_id: s_d7acf01146
+  position: 49
+  evidence: Bajaj Finance settled accounts ko kaise theek karun?
+- slot_id: s_a68e945fab
+  position: 50
+  evidence: 090490 43849 one Card ch madam ahe ty sarkh call karta ahet avdh divas
+    jal payment nhi kal ata karun taka as tas bolta ahet but tyna sangitl ahe mi financial
+    problem ahe pn ty call karta ahet .. tyna mail 💌 kara 15/ settlement sathi
+- slot_id: s_9b1b3c4adc
+  position: 51
+  evidence: 'Haan, aur bataiye
+
+    Settlement mein kitna pay karna hoga?
+
+    Penalties kaise kam hongi?
+
+    Bank kitne din mein reply karega?'
+- slot_id: s_5836ad2f51
+  position: 52
+  evidence: 'Vivifi loan ka reply kya hai?
+
+    Kya settlement se score theek hota hai?'
+- slot_id: s_51facbd092
+  position: 53
+  evidence: 'ನನ್ನ ಸ್ಕೋರ್ ಏಕೆ ಕಡಿಮೆಯಾಗಿದೆ?
+
+    Account [<-[GENERIC_ID][2]->] ಗೆ Closed account still showing balance issue resolve
+    start ಮಾಡಲು help ಮಾಡಿ.
+
+    ಹೋಮ್ ಲೋನ್ EMI ಕಡಿಮೆ ಮಾಡಬಹುದೇ?
+
+    ಬಡ್ಡಿ ದರ ಮರು-ಮಾತುಕತೆ ಬಗ್ಗೆ ತಿಳಿಸಿ
+
+    ಬಡ್ಡಿ ದರ ಮರು-ಮಾತುಕತೆ ಬಗ್ಗೆ ತಿಳಿಸಿ'
+- slot_id: s_b10f7f2af6
+  position: 54
+  evidence: 'Mera credit score kitna badhega?
+
+    temporary overdraft account ke loan disbursed amount 0 ko detail se samjaye aur
+    yeh kaise asar karta vibil s ore me
+
+    temporary overdraft account ke loan disbursed amount 0 ko detail se samjaye aur
+    yeh kaise asar karta vibil s ore me
+
+    4 lakh ka jo loan liya tha woh leke hum use kar diya is liye 0 dikha raha hoga.'
+- slot_id: s_2022fbeaa9
+  position: 55
+  evidence: 'Aadhar Housing Finance ke reply ka wait karte hain
+
+    Credit score kaise improve karein?
+
+    Bajaj ka Mera lon nhi hai
+
+    Ye galat hai'
+- slot_id: s_1c1dd1b25d
+  position: 56
+  evidence: 'Account [<-[GENERIC_ID][1]->] के लिए Suit Filed Loan का final summary
+    बताइए।
+
+    Account no [<-[GENERIC_ID][3]->] वाले मेल पर लेटेस्ट अपडेट क्या है?
+
+    Rampal ji, aapke Account [<-[GENERIC_ID][1]->] ke ''Suit Filed Loan'' issue ka
+    status hamare system mein **CLOSED** dikh raha hai. Iska matlab hai ki yeh issue
+    hal ho chuka hai.'
+- slot_id: s_2c8b177d26
+  position: 57
+  evidence: 'Mera Score 800+ kaise hoga?
+
+    Negotiation ke baad payment kaise karna hoga?
+
+    Ok
+
+    Ok m ready hu email draft kijiye
+
+    Account [<-[GENERIC_ID][2]->] ke liye 0 Balance Active Account issue resolve start
+    karne me help karein.'
+- slot_id: s_15e5fccb0c
+  position: 58
+  evidence: 'मेरे 5 एक्टिव लोन की EMI कैसे कम होगी?
+
+    Loan consolidation ke bare mein bataiye
+
+    Loan consolidation ke bare mein bataiye
+
+    Lender kaise choose karein?'
+- slot_id: s_8e5658718c
+  position: 59
+  evidence: 'समझौता कैसे करें?
+
+    पेनल्टी माफ़ करवाकर चुकाना है
+
+    Haan bana dijiye'
+- slot_id: s_57840e9ce0
+  position: 60
+  evidence: 'Mera Score 800+ kaise hoga?
+
+    5
+
+    Next epo improvement avaum'
+- slot_id: s_c07408b36c
+  position: 61
+  evidence: 'SMFG India Credit लोन का स्टेटस बताओ।
+
+    क्रेडिट स्कोर कैसे सुधारें?
+
+    Written-off लोन के बारे में और बताइए'
+- slot_id: s_4867b98926
+  position: 62
+  evidence: 'Negative Account Hai Jo zero balance hai unka na hi koi over due fir
+    bhi empct kr rhe hai jb koi over due or balance baki nhi hai hai close hone chahiye
+
+    Settled Account 7 year me remove hota hai loan Disbursement Date se 7 year ya
+    settled Date se 7 year me remove hota hai'
+- slot_id: s_fc72f3d7b1
+  position: 63
+  evidence: 'Dhruva mera loan mai interest rate kam kese hoga
+
+    Hinduja Leyland Finance se baat karne ke tips dijiye
+
+    Haan, bana dijiye
+
+    Haan, theek hai
+
+    Jaldi se score badhana hai'
+- slot_id: s_95bb9cadef
+  position: 64
+  evidence: 'Give me 2days time
+
+    Settlement'
+n_candidates: 64

@@ -1,0 +1,6 @@
+# Human relevance judgments (TREC qrels). Grade 0=irrelevant, 1=margin, 2=relevant, 3=highly relevant.
+# Example — replace with labeled user_ids from blind review:
+#
+# semantic_settlement:
+#   user_abc123: 3
+#   user_def456: 2

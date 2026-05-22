@@ -1,0 +1,532 @@
+query_id: settlement_01
+query: Find users discussing settlement offers
+seed: null
+slots:
+  s_049fc3a65c:
+    user_id: c6833a79-be03-486a-819e-9c047b6223f3
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 24
+    in_v1: false
+    in_v2: true
+  s_c7eb378174:
+    user_id: d8b7bb93-f9c0-4073-958f-73d03dad24f6
+    systems:
+    - v1
+    - v2
+    v1_rank: 8
+    v2_rank: 3
+    in_v1: true
+    in_v2: true
+  s_1f7214cb2c:
+    user_id: 71688c4f-c2c4-435a-bd88-7453f18c934b
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 29
+    in_v1: false
+    in_v2: true
+  s_01b6d432f3:
+    user_id: 8f1fb07c-f439-49d4-8f00-a03203cec22b
+    systems:
+    - v1
+    v1_rank: 15
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_4682856f79:
+    user_id: 4a3268ed-179e-4b28-9d29-cf7c38032105
+    systems:
+    - v1
+    v1_rank: 29
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_76d204019a:
+    user_id: 4e04db9f-0c39-4b94-b186-9c133b90187a
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 18
+    in_v1: false
+    in_v2: true
+  s_f146df2e2b:
+    user_id: 408d7a81-588e-4849-a693-70a2685a6fad
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 33
+    in_v1: false
+    in_v2: true
+  s_b66ecac178:
+    user_id: e5d6d2da-d609-4735-ab87-2ba1c02715da
+    systems:
+    - v1
+    v1_rank: 16
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_9c273c1811:
+    user_id: 7b0da432-2978-4eb2-bfe1-41246ef3e785
+    systems:
+    - v1
+    v1_rank: 31
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_2ccf3369aa:
+    user_id: 2879456a-66dc-4310-b2ae-eb4684fe4a84
+    systems:
+    - v1
+    v1_rank: 18
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_ad1f1f0bc5:
+    user_id: 65fa7402-93d7-4931-aaca-dec954d1f795
+    systems:
+    - v1
+    - v2
+    v1_rank: 5
+    v2_rank: 6
+    in_v1: true
+    in_v2: true
+  s_963702aa65:
+    user_id: 270dd53d-68c1-46a5-be17-bba3f0e37412
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 46
+    in_v1: false
+    in_v2: true
+  s_ad0ce101d1:
+    user_id: 0b6f484f-d0d5-4944-905f-c13656b845b5
+    systems:
+    - v1
+    v1_rank: 26
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_a1466c93b8:
+    user_id: 8fcbf207-6a47-429f-affc-f7002d306cdf
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 38
+    in_v1: false
+    in_v2: true
+  s_e459ee6de5:
+    user_id: ba3e7e27-548d-4f75-95eb-22707e4f32c7
+    systems:
+    - v1
+    - v2
+    v1_rank: 20
+    v2_rank: 17
+    in_v1: true
+    in_v2: true
+  s_47af6d7fcc:
+    user_id: 2132ca3d-1f50-4632-9a5a-c71d090839b3
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 39
+    in_v1: false
+    in_v2: true
+  s_6ed5b5f053:
+    user_id: 28f488a4-7f7a-4855-b1e7-0200bb01dfc4
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 27
+    in_v1: false
+    in_v2: true
+  s_ef44aaba62:
+    user_id: fe1788de-594f-4673-b6c4-fbc5ceb88354
+    systems:
+    - v1
+    v1_rank: 10
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_eb66a808f9:
+    user_id: 0cd000e6-2f49-4808-85a3-ac9770196500
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 21
+    in_v1: false
+    in_v2: true
+  s_3fd5d4a913:
+    user_id: a91ccc0f-738f-4559-b6f6-145be1820be4
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 37
+    in_v1: false
+    in_v2: true
+  s_ea06051c37:
+    user_id: 1eb5e936-3075-44ca-828d-258080838aad
+    systems:
+    - v1
+    - v2
+    v1_rank: 7
+    v2_rank: 8
+    in_v1: true
+    in_v2: true
+  s_ef8c55fa0f:
+    user_id: 97550937-d7a0-4bd2-9d78-2f7ea341152e
+    systems:
+    - v1
+    - v2
+    v1_rank: 9
+    v2_rank: 7
+    in_v1: true
+    in_v2: true
+  s_312f96e611:
+    user_id: 7e05f392-41be-430a-a37b-ad3b5113a957
+    systems:
+    - v1
+    - v2
+    v1_rank: 33
+    v2_rank: 10
+    in_v1: true
+    in_v2: true
+  s_5047a096c4:
+    user_id: cec0430e-e300-4c18-bc89-d1dc8285f55f
+    systems:
+    - v1
+    v1_rank: 11
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_f2c79d7faf:
+    user_id: 5b2a29a9-e172-4c45-9f46-0fbdf879b572
+    systems:
+    - v1
+    - v2
+    v1_rank: 21
+    v2_rank: 5
+    in_v1: true
+    in_v2: true
+  s_ae5ee8d519:
+    user_id: 06099d26-cd92-4b98-9064-20897a9deee4
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 30
+    in_v1: false
+    in_v2: true
+  s_932d184ab9:
+    user_id: e58da2e1-b56e-48f4-8f7c-01abfb2f0e86
+    systems:
+    - v1
+    - v2
+    v1_rank: 25
+    v2_rank: 1
+    in_v1: true
+    in_v2: true
+  s_f9eb70f92d:
+    user_id: e967b0a5-704d-4f0e-864d-bae9adb867f6
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 34
+    in_v1: false
+    in_v2: true
+  s_1fedf20dfe:
+    user_id: f4b7964f-831e-47d0-a392-47496e58907b
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 43
+    in_v1: false
+    in_v2: true
+  s_dba1e7359a:
+    user_id: 7cbb5ebd-da3b-4fe2-a6b6-c1570acb014e
+    systems:
+    - v1
+    - v2
+    v1_rank: 27
+    v2_rank: 14
+    in_v1: true
+    in_v2: true
+  s_27d091396d:
+    user_id: f40e80c4-ec17-410c-a533-cf27db718a38
+    systems:
+    - v1
+    v1_rank: 30
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_ee037352ab:
+    user_id: ca371cd0-b5ba-45cc-b1fc-4c3e23c55db5
+    systems:
+    - v1
+    - v2
+    v1_rank: 23
+    v2_rank: 11
+    in_v1: true
+    in_v2: true
+  s_66a7e2cc55:
+    user_id: d5115c71-6fe7-4903-a562-4ddcd5535f38
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 45
+    in_v1: false
+    in_v2: true
+  s_cb1fa99859:
+    user_id: 22b5bdc8-2bfc-4646-b1e1-2f67bd100b5f
+    systems:
+    - v1
+    v1_rank: 24
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_ecf5db03e7:
+    user_id: 625ea830-dd69-4f9e-94d1-2dd18ad25a62
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 42
+    in_v1: false
+    in_v2: true
+  s_9bf3565cc9:
+    user_id: 45bab02f-b042-4af7-9cd8-6dbed80cc201
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 36
+    in_v1: false
+    in_v2: true
+  s_f28f8ffeed:
+    user_id: 28834e68-2bf5-4ad2-8c70-735d5fcddc9c
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 35
+    in_v1: false
+    in_v2: true
+  s_ea25756e83:
+    user_id: 70995f10-201a-412b-aa36-dc6ec2c612dd
+    systems:
+    - v1
+    v1_rank: 2
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_589b39690b:
+    user_id: 7b160726-19c3-4109-ba06-47882c0c4e02
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 32
+    in_v1: false
+    in_v2: true
+  s_7531929edf:
+    user_id: 534e5615-837a-4762-b769-7c52b770ec60
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 23
+    in_v1: false
+    in_v2: true
+  s_51de327bf7:
+    user_id: 860b5246-ad91-417f-a3c8-24b7e0782340
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 22
+    in_v1: false
+    in_v2: true
+  s_988149392f:
+    user_id: c411f7f2-f689-457f-9a73-c9c7b0d56b44
+    systems:
+    - v1
+    - v2
+    v1_rank: 34
+    v2_rank: 12
+    in_v1: true
+    in_v2: true
+  s_0cfe7185c4:
+    user_id: 3d0b7629-8bb4-4369-973f-95632b78a495
+    systems:
+    - v1
+    v1_rank: 1
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_773dcc6bbd:
+    user_id: cb69d27b-af93-444d-b8d3-67e07384fdb6
+    systems:
+    - v1
+    - v2
+    v1_rank: 17
+    v2_rank: 4
+    in_v1: true
+    in_v2: true
+  s_febaa38ba3:
+    user_id: 72c1bac6-755e-4b32-a722-c03233c35dff
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 20
+    in_v1: false
+    in_v2: true
+  s_501e6b23ee:
+    user_id: 0ba00760-9af6-401d-b695-fb68a932f985
+    systems:
+    - v1
+    v1_rank: 28
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_c3c103b31a:
+    user_id: 2578409d-d101-4835-9618-2d66741f0aa2
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 40
+    in_v1: false
+    in_v2: true
+  s_cd74761e85:
+    user_id: 2793ddc9-b1d2-4bd7-8328-71dddce49bd2
+    systems:
+    - v1
+    v1_rank: 32
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_d7acf01146:
+    user_id: 07c95c32-d010-4b78-9562-87913a623616
+    systems:
+    - v1
+    v1_rank: 6
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_a68e945fab:
+    user_id: 32f98d6b-3be8-480c-8d53-7da46d1b3340
+    systems:
+    - v1
+    - v2
+    v1_rank: 13
+    v2_rank: 19
+    in_v1: true
+    in_v2: true
+  s_9b1b3c4adc:
+    user_id: 4dfaa4ec-2708-4624-9aa7-eeab40f53a2c
+    systems:
+    - v1
+    - v2
+    v1_rank: 19
+    v2_rank: 16
+    in_v1: true
+    in_v2: true
+  s_5836ad2f51:
+    user_id: 23c4280a-7d92-4956-851c-abafc605fb27
+    systems:
+    - v1
+    - v2
+    v1_rank: 3
+    v2_rank: 13
+    in_v1: true
+    in_v2: true
+  s_51facbd092:
+    user_id: a2cefcc3-a5f9-401f-a090-a14434d06afe
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 9
+    in_v1: false
+    in_v2: true
+  s_b10f7f2af6:
+    user_id: 59d060c5-cfb1-495c-8a42-b7deaadc8baf
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 41
+    in_v1: false
+    in_v2: true
+  s_2022fbeaa9:
+    user_id: 543ddb13-99ea-448a-b7a6-af5193d934b0
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 25
+    in_v1: false
+    in_v2: true
+  s_1c1dd1b25d:
+    user_id: a3ea2bec-1a39-494f-b9e4-1532d0792da6
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 26
+    in_v1: false
+    in_v2: true
+  s_2c8b177d26:
+    user_id: 3e7f1a82-d20b-4183-80f9-e2c930b87952
+    systems:
+    - v1
+    v1_rank: 12
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_15e5fccb0c:
+    user_id: e87ce857-f150-40c8-afdb-1e04f90e0ffe
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 31
+    in_v1: false
+    in_v2: true
+  s_8e5658718c:
+    user_id: ee8a2d68-3867-4ed2-b105-3ac9158e6498
+    systems:
+    - v1
+    v1_rank: 4
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_57840e9ce0:
+    user_id: b7593582-5cbd-4251-883f-79fa616b2e98
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 28
+    in_v1: false
+    in_v2: true
+  s_c07408b36c:
+    user_id: d2da2b62-d576-4c5e-83d2-387ffb1b694d
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 15
+    in_v1: false
+    in_v2: true
+  s_4867b98926:
+    user_id: 074683c6-31d2-4e21-8d43-235ecadd0ebd
+    systems:
+    - v1
+    v1_rank: 22
+    v2_rank: null
+    in_v1: true
+    in_v2: false
+  s_fc72f3d7b1:
+    user_id: f59c80f1-6c6a-4cc4-b59b-cd5c64eaa390
+    systems:
+    - v2
+    v1_rank: null
+    v2_rank: 44
+    in_v1: false
+    in_v2: true
+  s_95bb9cadef:
+    user_id: c1ea2bfe-fbc7-43bf-98bc-40b85145912a
+    systems:
+    - v1
+    - v2
+    v1_rank: 14
+    v2_rank: 2
+    in_v1: true
+    in_v2: true

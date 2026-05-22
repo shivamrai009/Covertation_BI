@@ -1,0 +1,90 @@
+# Golden evaluation queries for Conversation BI PoC
+# Run: python scripts/run_eval.py
+
+queries:
+  - id: settlement_01
+    query: "Find users discussing settlement offers"
+    expected_topics: ["settlement"]
+    min_results: 1
+    notes: "Should surface Poonawalla settled loan discussions"
+
+  - id: sbi_emi_01
+    query: "Show users frustrated with SBI regarding EMI payments"
+    expected_topics: ["emi_payment"]
+    expected_lenders: ["SBI"]
+    min_results: 1
+    notes: "Hybrid filter on SBI + EMI; sentiment may be sparse"
+
+  - id: home_loan_01
+    query: "Users asking about buying houses or home loans"
+    expected_topics: ["home_loan"]
+    min_results: 0
+    notes: "Semantic paraphrase; home_loan topic may be sparse in export"
+
+  - id: legal_01
+    query: "Users threatening legal escalation"
+    expected_topics: ["legal_escalation"]
+    min_results: 0
+    notes: "Only ~11 messages with legal keywords — may return few"
+
+  - id: account_closure_01
+    query: "Customers requesting account closure for zero balance loans"
+    expected_topics: ["account_closure"]
+    min_results: 3
+    notes: "CapFloat/KVB closure threads are common in export"
+
+  - id: credit_score_01
+    query: "Users asking how to improve their credit score"
+    expected_topics: ["credit_score"]
+    min_results: 3
+
+  - id: capfloat_01
+    query: "Users mentioning CapFloat loan closure"
+    expected_lenders: ["CapFloat"]
+    expected_topics: ["account_closure"]
+    min_results: 1
+
+  - id: bajaj_01
+    query: "Bajaj Finance email or loan issues"
+    expected_lenders: ["Bajaj"]
+    min_results: 1
+
+  - id: harassment_01
+    query: "Users reporting harassment or threats from agents"
+    expected_topics: ["harassment"]
+    min_results: 0
+    notes: "Very sparse in dataset (~3 messages)"
+
+  - id: emi_general_01
+    query: "EMI payment failures or double deductions"
+    expected_topics: ["emi_payment"]
+    min_results: 5
+
+  - id: count_settlement
+    query: "How many users are discussing loan settlement?"
+    intent: count
+    expected_topics: ["settlement"]
+    min_results: 1
+
+  - id: subscription_01
+    query: "Users asking about subscription cancellation"
+    expected_topics: ["subscription"]
+    min_results: 0
+
+  - id: reopen_01
+    query: "Customers reopening issues after getting a ticket id"
+    expected_topics: ["reopen_issue"]
+    min_results: 0
+    notes: "Behavioral query — weak in PoC, keyword stub"
+
+  - id: semantic_housing
+    query: "property financing and housing EMI discussions"
+    expected_topics: ["home_loan", "emi_payment"]
+    min_results: 0
+    notes: "Pure semantic — relies on embeddings not exact keywords"
+
+  - id: negative_sentiment
+    query: "Frustrated or angry customers"
+    expected_sentiment: negative
+    min_results: 0
+    notes: "Sentiment proxy is lexicon-based"
