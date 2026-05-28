@@ -54,12 +54,47 @@ export function AnalystWorkbench({
   onSelectUser: (id: string) => void;
   showSql?: boolean;
 }) {
-  const kpis = report.kpis || report.metrics;
+  const kpis = report.kpis || report.metrics || {};
   const table = report.drilldown_table || report.user_table || [];
+  const matching =
+    kpis.matching_users ?? kpis.total_matching_users ?? report.total_user_count ?? table.length;
+  const isEmpty = matching === 0 || (report as { zero_hit?: boolean }).zero_hit === true;
   const isStructured = ["ANALYTICAL", "AGGREGATION", "BEHAVIORAL", "COMPARISON"].includes(
     report.query_type || ""
   );
   const selected = table.find((r) => r.user_id === selectedUserId);
+
+  if (isEmpty) {
+    return (
+      <div className="space-y-4">
+        <Card className="border-dashed border-muted-foreground/40">
+          <CardContent className="py-12 text-center space-y-3">
+            <p className="text-lg font-medium">No conversations match all criteria</p>
+            <p className="text-sm text-muted-foreground max-w-lg mx-auto">
+              Semantic search found no users above the similarity threshold
+              {report.query_type === "COMPARATIVE" ? " for comparison" : ""}.
+              Try a broader query or relax filters in your environment configuration.
+            </p>
+            {report.insights?.length ? (
+              <ul className="text-sm text-muted-foreground text-left max-w-md mx-auto list-disc pl-5">
+                {report.insights.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
+          </CardContent>
+        </Card>
+        {report.executive_summary ? (
+          <Card className="border-primary/20 bg-muted/20">
+            <CardContent
+              className="pt-4 text-sm prose prose-sm max-w-none"
+              dangerouslySetInnerHTML={{ __html: mdLite(report.executive_summary) }}
+            />
+          </Card>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -132,7 +167,9 @@ export function AnalystWorkbench({
                   <td className="p-2"><Badge variant={row.risk === "high" ? "destructive" : "secondary"}>{row.risk}</Badge></td>
                   <td className="p-2">{row.lender}</td>
                   <td className="p-2">{row.reopen_count ?? 0}</td>
-                  <td className="p-2 text-xs max-w-xs truncate">{row.why_matched}</td>
+                  <td className="p-2 text-xs max-w-xs truncate" title={row.why_matched_tooltip || undefined}>
+                    {row.why_matched}
+                  </td>
                 </tr>
               ))}
             </tbody>

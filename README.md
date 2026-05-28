@@ -32,7 +32,21 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Data: `data/conversations.json` → Raindrop export.
+Data: `data/conversations.json` → Raindrop export or Oolka chat-history API.
+
+**Oolka API → ingest format**
+
+```bash
+# Save curl response to oolka_conv.json, then:
+python scripts/ingest_oolka.py -i oolka_conv.json -o data/oolka_import.json
+# Or merge into conversations.json (upsert by conversation_id):
+python scripts/ingest_oolka.py -i oolka_conv.json --merge
+# When you have user_id:
+python scripts/ingest_oolka.py -i oolka_conv.json --user-id YOUR_USER_ID --merge
+python scripts/01_ingest.py   # or scripts/build_all.py
+```
+
+Until `user_id` is known, converted rows use placeholder `PENDING_USER_ID` (replace later via `--user-id` and re-merge).
 
 ## Build index
 
@@ -60,10 +74,11 @@ Topics use **keyword regex ∪ multilingual E5 prototypes** (`topic_prototypes` 
 python scripts/04_query.py "Find users discussing settlement offers"
 ```
 
-## Streamlit
+## Web workbench
 
 ```bash
-streamlit run app/streamlit_app.py
+./scripts/run_api.sh          # FastAPI :8000
+cd web && npm install && npm run dev   # Next.js :3000
 ```
 
 ## Anti-hallucination

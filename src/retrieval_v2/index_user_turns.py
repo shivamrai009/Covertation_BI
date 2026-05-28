@@ -3,12 +3,18 @@ from __future__ import annotations
 
 import chromadb
 
-from src.config import CHROMA_PATH
+import logging
+import os
+import time
+
+from src.config import CHROMA_PATH, chroma_user_turn_collection_name, embedding_uses_gemini
 from src.db import db_session, init_messages_schema, init_user_turns_schema
 from src.metadata import enrich_chunk, taxonomy_version
 from src.retrieval_v2.bm25 import build_bm25_index
-from src.retrieval_v2.dense import USER_TURN_COLLECTION, get_user_turn_collection
+from src.retrieval_v2.dense import get_user_turn_collection
 from src.retrieval_v2.embeddings import embed_passages, embedding_backend
+
+logger = logging.getLogger(__name__)
 
 
 def _detect_language(text: str) -> str:
@@ -84,23 +90,35 @@ def build_user_turns(*, recreate_chroma: bool = True) -> dict:
                 }
             )
 
+    collection_name = chroma_user_turn_collection_name()
     client = chromadb.PersistentClient(path=str(CHROMA_PATH))
     if recreate_chroma:
         try:
-            client.delete_collection(USER_TURN_COLLECTION)
+            client.delete_collection(collection_name)
         except Exception:
             pass
 
-    collection = get_user_turn_collection()
+    collection = get_user_turn_collection(collection_name)
+    logger.info(
+        "Embedding %d user turns → Chroma %s (%s)",
+        len(texts_for_embed),
+        collection_name,
+        embedding_backend(),
+    )
+    t0 = time.time()
     embeddings = embed_passages(texts_for_embed).tolist()
-    batch = 64
-    for i in range(0, len(ids), batch):
+    logger.info("Embeddings done in %.1fs", time.time() - t0)
+
+    upsert_batch = int(os.environ.get("CHROMA_UPSERT_BATCH", "32" if embedding_uses_gemini() else "64"))
+    for i in range(0, len(ids), upsert_batch):
         collection.upsert(
-            ids=ids[i : i + batch],
-            documents=texts_for_embed[i : i + batch],
-            embeddings=embeddings[i : i + batch],
-            metadatas=metadatas[i : i + batch],
+            ids=ids[i : i + upsert_batch],
+            documents=texts_for_embed[i : i + upsert_batch],
+            embeddings=embeddings[i : i + upsert_batch],
+            metadatas=metadatas[i : i + upsert_batch],
         )
+        if i > 0 and i % (upsert_batch * 20) == 0:
+            logger.info("Chroma upsert %d/%d", min(i + upsert_batch, len(ids)), len(ids))
 
     with db_session() as conn:
         conn.execute("UPDATE user_turns SET indexed = 1")
@@ -108,7 +126,7 @@ def build_user_turns(*, recreate_chroma: bool = True) -> dict:
     bm25_stats = build_bm25_index(force=True)
     return {
         "user_turns": inserted,
-        "collection": USER_TURN_COLLECTION,
+        "collection": collection_name,
         "embedding_backend": embedding_backend(),
         "bm25": bm25_stats,
     }

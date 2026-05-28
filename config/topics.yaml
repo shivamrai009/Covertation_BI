@@ -1,7 +1,7 @@
 # Business taxonomy — edit keywords here, then run: python scripts/05_backfill_metadata.py
 # No re-embedding or re-chunking required for keyword-only changes.
 
-version: 3
+version: 4
 
 # Multilingual semantic prototypes for E5 topic classifier (any language / paraphrase).
 # Edit text, then: python scripts/05_backfill_metadata.py
@@ -15,6 +15,13 @@ topic_prototypes:
   harassment: "harassment threaten recovery agent abuse dhamki pareshan mirattal calling repeatedly"
   subscription: "subscription subscribe cancel membership plan billing recurring charge"
   reopen_issue: "reopen ticket same issue again follow up dubara phir se ticket id unresolved complaint"
+  loan_enquiry_new: "want new loan apply for loan loan lena loan chahiye loan ke liye fresh loan application"
+  loan_account_query: "existing loan status EMI balance loan ka status current loan outstanding tenure"
+  credit_card_limit_increase: "credit card limit increase limit badhao limit chahiye increase my limit"
+  credit_card_billing: "credit card bill payment due date bill pay bill kab statement amount due"
+  account_closure_noc: "NOC request account closure close karna account band settlement closure letter"
+  email_drafting: "draft email write email send mail to agent grievance email reminder email follow up email agent ko mail"
+  health_insurance: "health insurance medical insurance mediclaim health policy hospitalization cover family floater cashless hospital premium renewal claim"
 
 topics:
   home_loan:
@@ -99,6 +106,36 @@ topics:
     - "subscription"
     - "subscribe"
     - "सब्सक्रिप्शन"
+  email_drafting:
+    - "draft email"
+    - "draft mail"
+    - "drafting mail"
+    - "write email"
+    - "send email"
+    - "email to agent"
+    - "mail to agent"
+    - "grievance email"
+    - "reminder email"
+    - "follow up email"
+    - "agent ko mail"
+    - "ईमेल भेज"
+    - "మెయిల్"
+    - "மின்னஞ்சல்"
+  health_insurance:
+    - "health insurance"
+    - "health insurence"
+    - "medical insurance"
+    - "mediclaim"
+    - "health policy"
+    - "medical policy"
+    - "health cover"
+    - "hospitalization"
+    - "family floater"
+    - "cashless hospital"
+    - "आरोग्य बीमा"
+    - "स्वास्थ्य बीमा"
+    - "ఆరోగ్య బీమా"
+    - "மருத்துவ காப்பீடு"
   reopen_issue:
     - "reopen"
     - "again after"
@@ -106,6 +143,76 @@ topics:
     - "फिर से"
     - "dubara"
     - "மீண்டும்"
+  loan_enquiry_new:
+    patterns:
+      - "loan lena"
+      - "loan chahiye"
+      - "loan apply"
+      - "loan ke liye"
+      - "new loan"
+      - "loan application"
+      - "loan lena chahta"
+      - "loan lena chahti"
+    script_patterns:
+      - "ऋण चाहिए"
+      - "लोन लेना"
+      - "लोन लेना है"
+      - "నాకు రుణం కావాలి"
+      - "రుణం తీసుకోవాలి"
+      - "home loan apply"
+  loan_account_query:
+    patterns:
+      - "loan ka status"
+      - "loan status"
+      - "loan balance"
+      - "outstanding loan"
+      - "emi"
+      - "current loan"
+      - "loan account"
+    script_patterns:
+      - "लोन का स्टेटस"
+      - "लोन बैलेंस"
+      - "EMI कब है"
+      - "రుణం స్థితి"
+      - "లోన్ బ్యాలెన్స్"
+  credit_card_limit_increase:
+    patterns:
+      - "limit badhao"
+      - "limit increase"
+      - "limit chahiye"
+      - "increase limit"
+      - "credit limit"
+      - "limit badhana"
+    script_patterns:
+      - "क्रेडिट लिमिट बढ़ाओ"
+      - "लिमिट बढ़ाई"
+      - "క్రెడిట్ లిమిట్ పెంచండి"
+  credit_card_billing:
+    patterns:
+      - "bill pay"
+      - "bill kab"
+      - "due date"
+      - "card bill"
+      - "statement due"
+      - "minimum due"
+    script_patterns:
+      - "बिल कब भरें"
+      - "बिल भुगतान"
+      - "క్రెడిట్ కార్డ్ బిల్"
+  account_closure_noc:
+    patterns:
+      - "NOC"
+      - "close karna"
+      - "settlement"
+      - "account band"
+      - "closure letter"
+      - "noc status"
+      - "noc chahiye"
+    script_patterns:
+      - "NOC चाहिए"
+      - "खाता बंद"
+      - "NOC కావాలి"
+      - "అకౌంట్ క్లోజ్"
 
 lenders:
   SBI:
@@ -133,12 +240,25 @@ lenders:
     - "icici"
   Axis:
     - "axis"
+  PNB:
+    - "pnb"
+    - "punjab national bank"
+    - "punjab national"
+  DMI:
+    - "dmi"
+    - "dmi finance"
 
 negative_sentiment:
   - "frustrat"
   - "angry"
   - "threat"
   - "harass"
+  - "pareshan"
+  - "dhamki"
+  - "dara"
+  - "gussa"
+  - "bura laga"
+  - "bekar"
   - "धमकी"
   - "गुस्सा"
   - "परेशान"
@@ -146,4 +266,18 @@ negative_sentiment:
   - "cheat"
   - "fraud"
   - "worst"
+  - "harassment"
+  - "frustrated"
   - "மிரட்ட"
+
+positive_sentiment:
+  - "happy"
+  - "satisfied"
+  - "khush"
+  - "accha laga"
+  - "helpful tha"
+  - "bahut accha"
+  - "shukriya"
+  - "thanks"
+  - "resolved"
+  - "great"

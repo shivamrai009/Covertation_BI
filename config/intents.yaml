@@ -1,0 +1,96 @@
+# Product / intent taxonomy → topics.yaml keys + query triggers
+
+products:
+  HOME_LOAN:
+    topics: [home_loan]
+    patterns:
+      - "home loan"
+      - "housing loan"
+      - "mortgage"
+      - "mortgage financing"
+      - "ghar loan"
+      - "property loan"
+      - "house loan"
+  PERSONAL_LOAN:
+    topics: [loan_enquiry_new]
+    patterns:
+      - "personal loan"
+      - "pl loan"
+      - "unsecured loan"
+  BUSINESS_LOAN:
+    topics: [loan_enquiry_new]
+    patterns:
+      - "business loan"
+      - "msme loan"
+      - "commercial loan"
+  GOLD_LOAN:
+    topics: [loan_enquiry_new]
+    patterns:
+      - "gold loan"
+      - "loan against gold"
+  CREDIT_CARD:
+    topics: [credit_card_billing, credit_card_limit_increase]
+    patterns:
+      - "credit card"
+      - "card bill"
+      - "card limit"
+  EMI_SUPPORT:
+    topics: [emi_payment]
+    patterns:
+      - "emi"
+      - "installment"
+      - "double deduct"
+      - "payment failed"
+  CREDIT_SCORE:
+    topics: [credit_score]
+    patterns:
+      - "credit score"
+      - "cibil"
+      - "credit report"
+  DISPUTE:
+    topics: [legal_escalation, harassment]
+    patterns:
+      - "dispute"
+      - "complaint"
+      - "consumer forum"
+      - "harassment"
+  EMAIL_DRAFTING:
+    topics: [email_drafting]
+    patterns:
+      - "draft email"
+      - "draft mail"
+      - "drafting mail"
+      - "write email"
+      - "send email"
+      - "email to agent"
+      - "mail to agent"
+      - "grievance email"
+      - "reminder email"
+      - "follow up email"
+      - "agent ko mail"
+      - "ईमेल"
+      - "మెయిల్"
+  SETTLEMENT:
+    topics: [settlement]
+    patterns:
+      - "settlement"
+      - "settle loan"
+      - "one time settlement"
+  ACCOUNT_CLOSURE:
+    topics: [account_closure, account_closure_noc]
+    patterns:
+      - "close account"
+      - "account closure"
+      - "loan closure"
+      - "noc"
+  HEALTH_INSURANCE:
+    topics: [health_insurance]
+    patterns:
+      - "health insurance"
+      - "health insurence"
+      - "medical insurance"
+      - "mediclaim"
+      - "health policy"
+      - "medical policy"
+      - "health cover"
+      - "hospitalization cover"

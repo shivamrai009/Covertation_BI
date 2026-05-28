@@ -1,0 +1,48 @@
+# Canonical lender ID → aliases (regex / substring match, case-insensitive)
+# Sync new lenders with config/topics.yaml lenders: section after edits.
+
+SBI:
+  - sbi
+  - "state bank of india"
+  - "state bank"
+  - sbionline
+  - एसबीआई
+HDFC:
+  - hdfc
+  - "hdfc bank"
+ICICI:
+  - icici
+  - "icici bank"
+Axis:
+  - axis
+  - "axis bank"
+Bajaj:
+  - bajaj
+  - "bajaj finance"
+  - "bajaj finserv"
+CapFloat:
+  - capfloat
+  - "cap float"
+KVB:
+  - kvb
+  - "karur vysya"
+  - "karur vysya bank"
+Poonawalla:
+  - poonawalla
+  - "poonawalla finance"
+Canara:
+  - canara
+  - "canara bank"
+Union_Bank:
+  - "union bank"
+  - union_bank
+AVA_Finance:
+  - "ava finance"
+  - ava
+PNB:
+  - pnb
+  - "punjab national bank"
+  - "punjab national"
+DMI:
+  - dmi
+  - "dmi finance"

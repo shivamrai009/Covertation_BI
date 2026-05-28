@@ -36,14 +36,16 @@ def count_matching_users(plan: QueryPlan) -> int:
     from src.db import db_session
     from src.sql_builder import build_sql_where
 
-    where, params = build_sql_where(plan, table="chunks")
+    where, params, _ = build_sql_where(plan, table="chunks")
     filter_topics = (plan.filters or {}).get("topics")
     sql = f"SELECT user_id, chunk_text FROM chunks WHERE {where}"
     with db_session() as conn:
         rows = conn.execute(sql, params).fetchall()
     users: set[str] = set()
     for row in rows:
-        if filter_topics and not chunk_user_matches_filter_topics(row["chunk_text"], filter_topics):
+        if filter_topics and not chunk_user_matches_filter_topics(
+            row["chunk_text"], filter_topics, regex_only=True
+        ):
             continue
         users.add(row["user_id"])
     return len(users)
@@ -79,7 +81,9 @@ def retrieve_cohort_v1(plan: QueryPlan, *, max_users: int | None = None) -> list
                 (chunk_id,),
             ).fetchone()
         chunk_text = row["chunk_text"] if row else doc
-        if filter_topics and not chunk_user_matches_filter_topics(chunk_text, filter_topics):
+        if filter_topics and not chunk_user_matches_filter_topics(
+            chunk_text, filter_topics, regex_only=True
+        ):
             continue
         scored.append(
             RetrievedChunk(

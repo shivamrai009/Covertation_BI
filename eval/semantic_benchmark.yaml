@@ -1,0 +1,57 @@
+# MODE A semantic pipeline regression suite
+# Run: python scripts/12_eval_semantic_retrieval.py
+
+queries:
+  - id: hdfc_home_loan_01
+    query: "show me the users who are discussing about HDFC home loan"
+    expected_lenders: [HDFC]
+    expected_topics: [home_loan]
+    min_results: 1
+    oracle: lender_product
+    notes: "Gold = HDFC ∩ (home_loan tags ∪ product phrases); not all HDFC users"
+
+  - id: sbi_users_01
+    query: "users talking about SBI"
+    expected_lenders: [SBI]
+    min_results: 1
+
+  - id: health_insurance_01
+    query: "users discussing health insurance"
+    expected_topics: [health_insurance]
+    min_results: 0
+    oracle: product_text
+    notes: "Zero OK until ingest/backfill; gold uses topic tags ∪ health-insurance phrases"
+
+  - id: home_loan_01
+    query: "how many users querying about home loan"
+    expected_topics: [home_loan]
+    min_results: 1
+    notes: "Precision-focused; expect cohort narrowing after metadata backfill"
+
+  - id: email_draft_01
+    query: "users drafting mails to our agent"
+    expected_topics: [email_drafting]
+    min_results: 0
+    notes: "Requires scripts/05_backfill_metadata.py for tight cohort"
+
+  - id: emi_sbi_01
+    query: "users frustrated with SBI about EMI"
+    expected_lenders: [SBI]
+    expected_topics: [emi_payment]
+    min_results: 0
+
+  - id: settlement_01
+    query: "users discussing loan settlement"
+    expected_topics: [settlement]
+    min_results: 1
+
+  - id: credit_low_01
+    query: "users with low credit score"
+    expected_topics: [credit_score]
+    min_results: 0
+
+  - id: pnb_check_01
+    query: "PNB loan complaints"
+    expected_lenders: [PNB]
+    min_results: 0
+    notes: "Zero OK if PNB not in export tags"

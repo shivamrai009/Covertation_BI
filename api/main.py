@@ -22,9 +22,41 @@ app.add_middleware(
 
 @app.get("/health")
 def health():
-    from src.config import USE_RETRIEVAL_V2
+    from src.config import (
+        EMBEDDING_BACKEND,
+        USE_NEO4J,
+        USE_PURE_SEMANTIC,
+        USE_RETRIEVAL_V2,
+        VECTOR_BACKEND,
+        chroma_user_turn_collection_name,
+        embedding_dimension,
+    )
 
-    return {"ok": True, "retrieval_v2": USE_RETRIEVAL_V2}
+    chroma_info: dict = {}
+    if VECTOR_BACKEND == "chroma":
+        try:
+            from src.semantic_pipeline import get_semantic_chroma_collection
+
+            col, name = get_semantic_chroma_collection()
+            chroma_info = {
+                "collection": name,
+                "count": col.count(),
+                "embedding_backend": EMBEDDING_BACKEND,
+                "dimensions": embedding_dimension(),
+                "expected_collection": chroma_user_turn_collection_name(),
+            }
+        except Exception as exc:
+            chroma_info = {"error": str(exc)}
+
+    return {
+        "ok": True,
+        "use_pure_semantic": USE_PURE_SEMANTIC,
+        "vector_backend": VECTOR_BACKEND,
+        "embedding_backend": EMBEDDING_BACKEND,
+        "use_neo4j": USE_NEO4J,
+        "retrieval_v2": USE_RETRIEVAL_V2,
+        "chroma": chroma_info,
+    }
 
 
 @app.post("/query")

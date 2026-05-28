@@ -29,6 +29,7 @@ def retrieve(
     *,
     query_text: str | None = None,
 ) -> list[RetrievedChunk] | list[RetrievedHit]:
+    """Route to V1/V2; plan.qualifiers and plan.must_cooccur forwarded to engines."""
     q = query_text or plan.semantic_query or ""
     limit = _list_limit(top_k)
 

@@ -16,8 +16,14 @@ def _where_user_turns(plan: QueryPlan, *, include_dates: bool = True) -> tuple[s
         time_range=tr,
         top_k=plan.top_k,
         intent=plan.intent,
+        planner_backend=plan.planner_backend,
+        qualifiers=list(plan.qualifiers or []),
+        must_cooccur=plan.must_cooccur,
+        exclude_topics=list(getattr(plan, "exclude_topics", None) or []),
+        exclude_lenders=list(getattr(plan, "exclude_lenders", None) or []),
     )
-    return build_sql_where(shadow, table="user_turns")
+    where, params, _ = build_sql_where(shadow, table="user_turns")
+    return where, params
 
 
 def narrow_user_ids(plan: QueryPlan, *, include_dates: bool = True) -> set[str] | None:
@@ -98,6 +104,8 @@ def resolve_candidates(
             top_k=plan.top_k,
             intent=plan.intent,
             planner_backend=plan.planner_backend,
+            qualifiers=list(plan.qualifiers or []),
+            must_cooccur=plan.must_cooccur,
         )
         msg_ids = narrow_message_ids(p2)
         if msg_ids:
@@ -111,6 +119,8 @@ def resolve_candidates(
             top_k=plan.top_k,
             intent=plan.intent,
             planner_backend=plan.planner_backend,
+            qualifiers=list(plan.qualifiers or []),
+            must_cooccur=plan.must_cooccur,
         )
         msg_ids = narrow_message_ids(p3)
         if msg_ids:

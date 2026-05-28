@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Extract structured signals via src/signals/registry."""
+import argparse
 import sys
 from pathlib import Path
 
@@ -7,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.db import db_session, init_behavioral_schema, init_fact_credit_scores_schema
-from src.signals.registry import REGISTRY
+from src.signals.registry import CHUNK_SIGNALS, REGISTRY
 
 
 def _persist(conn, fact) -> None:
@@ -71,18 +72,74 @@ def _build_metrics(conn) -> None:
     )
 
 
+def _run_message_signals(conn) -> int:
+    conn.execute("DELETE FROM fact_credit_scores")
+    conn.execute("DELETE FROM behavioral_events")
+    rows = conn.execute(
+        "SELECT message_id, user_id, conversation_id, timestamp, text FROM messages WHERE sender='user'"
+    ).fetchall()
+    n = 0
+    for row in rows:
+        for ext in REGISTRY:
+            for fact in ext.extract(
+                row["message_id"],
+                row["user_id"],
+                row["conversation_id"],
+                row["timestamp"],
+                row["text"],
+            ):
+                _persist(conn, fact)
+                n += 1
+    _build_metrics(conn)
+    return n
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Extract structured signals")
+    parser.add_argument(
+        "--signal",
+        choices=["all", "resolution", "credit_score", "behavioral"],
+        default="all",
+        help="Which extractor to run (default: all message signals + optional chunk signals)",
+    )
+    args = parser.parse_args()
+
+    if args.signal == "resolution":
+        n = CHUNK_SIGNALS["resolution"]()
+        print(f"fact_resolution: {n} chunks")
+        return
+
     with db_session() as conn:
         init_fact_credit_scores_schema(conn)
         init_behavioral_schema(conn)
-        conn.execute("DELETE FROM fact_credit_scores")
-        conn.execute("DELETE FROM behavioral_events")
+
+        if args.signal == "all":
+            n = _run_message_signals(conn)
+            res_n = CHUNK_SIGNALS["resolution"]()
+            cs = conn.execute("SELECT COUNT(*) FROM fact_credit_scores").fetchone()[0]
+            be = conn.execute("SELECT COUNT(*) FROM behavioral_events").fetchone()[0]
+            cm = conn.execute("SELECT COUNT(*) FROM conversation_metrics").fetchone()[0]
+            fr = conn.execute("SELECT COUNT(*) FROM fact_resolution").fetchone()[0]
+            print(
+                f"Facts: {n} rows | credit_scores={cs} behavioral_events={be} "
+                f"users_metrics={cm} fact_resolution={fr} (chunks={res_n})"
+            )
+            return
+
+        registry = [e for e in REGISTRY if e.name == args.signal]
+        if not registry:
+            print(f"Unknown message signal: {args.signal}")
+            sys.exit(1)
+        if args.signal == "credit_score":
+            conn.execute("DELETE FROM fact_credit_scores")
+        elif args.signal == "behavioral":
+            conn.execute("DELETE FROM behavioral_events")
+        n = 0
         rows = conn.execute(
             "SELECT message_id, user_id, conversation_id, timestamp, text FROM messages WHERE sender='user'"
         ).fetchall()
-        n = 0
         for row in rows:
-            for ext in REGISTRY:
+            for ext in registry:
                 for fact in ext.extract(
                     row["message_id"],
                     row["user_id"],
@@ -92,11 +149,9 @@ def main() -> None:
                 ):
                     _persist(conn, fact)
                     n += 1
-        _build_metrics(conn)
-        cs = conn.execute("SELECT COUNT(*) FROM fact_credit_scores").fetchone()[0]
-        be = conn.execute("SELECT COUNT(*) FROM behavioral_events").fetchone()[0]
-        cm = conn.execute("SELECT COUNT(*) FROM conversation_metrics").fetchone()[0]
-    print(f"Facts: {n} rows | credit_scores={cs} behavioral_events={be} users_metrics={cm}")
+        if args.signal == "behavioral":
+            _build_metrics(conn)
+        print(f"{args.signal}: {n} facts written")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,8 @@ from pathlib import Path
 
 from src.config import BM25_CACHE_PATH, BM25_TOP_K
 from src.db import db_session
+from src.metadata import load_taxonomy, topic_keyword_terms
+from src.plan_types import QueryPlan
 from src.retrieval_v2.normalize import tokenize_for_bm25
 
 _bm25_index = None
@@ -49,11 +51,34 @@ def _get_index():
     return _bm25_index
 
 
+def build_bm25_query_tokens(plan: QueryPlan) -> list[str]:
+    """Boost lender/topic tokens ×2 for intersection recall (append, do not replace)."""
+    tokens = list(tokenize_for_bm25(plan.semantic_query or ""))
+    tax = load_taxonomy()
+    filters = plan.filters or {}
+
+    for lender_id in filters.get("lenders") or []:
+        for term in (tax.get("lenders") or {}).get(lender_id, []):
+            tokens.extend(tokenize_for_bm25(term))
+            tokens.extend(tokenize_for_bm25(term))
+
+    for topic_id in filters.get("topics") or []:
+        for term in topic_keyword_terms((tax.get("topics") or {}).get(topic_id, []))[:6]:
+            tokens.extend(tokenize_for_bm25(term))
+            tokens.extend(tokenize_for_bm25(term))
+
+    for q in plan.qualifiers or []:
+        tokens.extend(tokenize_for_bm25(q.replace("_", " ")))
+
+    return tokens
+
+
 def bm25_search(
     query: str,
     *,
     candidate_ids: set[str] | None = None,
     top_k: int | None = None,
+    plan: QueryPlan | None = None,
 ) -> list[tuple[str, float]]:
     """Returns (message_id, bm25_score) sorted desc."""
     top_k = top_k or BM25_TOP_K
@@ -61,7 +86,10 @@ def bm25_search(
     if not idx or not idx.get("ids"):
         return []
 
-    q_tokens = tokenize_for_bm25(query)
+    if plan is not None:
+        q_tokens = build_bm25_query_tokens(plan)
+    else:
+        q_tokens = tokenize_for_bm25(query)
     if not q_tokens:
         return []
 

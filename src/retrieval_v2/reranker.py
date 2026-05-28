@@ -1,10 +1,17 @@
 """Cross-encoder reranking (mandatory in V2 when model loads)."""
 from __future__ import annotations
 
+import logging
 import os
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 from src.config import RERANK_TOP_N, RERANKER_MODEL
+
+if TYPE_CHECKING:
+    from src.plan_types import QueryPlan
+
+logger = logging.getLogger(__name__)
 
 _cross_encoder = None
 _load_failed = False
@@ -54,7 +61,9 @@ def rerank_pairs(
         return []
 
     if not _try_load():
-        return [(pid, 1.0 / (i + 1)) for i, (pid, _) in enumerate(passages[:top_n])]
+        # Degraded mode: do not invent pseudo-ranks that distort precision/recall.
+        # Keep a neutral rerank signal so downstream primarily uses fusion evidence.
+        return [(pid, 0.5) for pid, _ in passages[:top_n]]
 
     pairs = [[query, text] for _, text in passages]
     raw = _cross_encoder.predict(pairs)
@@ -69,3 +78,25 @@ def rerank_pairs(
         scored = [(pid, (s - lo) / span) for pid, s in scored]
 
     return scored[:top_n]
+
+
+def rerank(
+    query: str,
+    candidates: list[tuple[str, str]],
+    plan: "QueryPlan",
+    *,
+    top_n: int | None = None,
+) -> list[tuple[str, float]]:
+    """
+    Rerank RRF-ordered (id, text) candidates; skip cross-encoder when plan.skip_rerank.
+    """
+    top_n = top_n or RERANK_TOP_N
+    if not candidates:
+        return []
+
+    if getattr(plan, "skip_rerank", False):
+        logger.debug("Reranker skipped — non-English query detected")
+        n = min(top_n, len(candidates))
+        return [(pid, 1.0 / (i + 1)) for i, (pid, _) in enumerate(candidates[:n])]
+
+    return rerank_pairs(query, candidates, top_n=top_n)

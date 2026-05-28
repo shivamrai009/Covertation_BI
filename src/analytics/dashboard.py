@@ -6,6 +6,7 @@ from collections import defaultdict
 from typing import Any
 
 from src.analytics.metrics import compute_kpis
+from src.analytics.satisfaction import SATISFACTION_FALLBACK_INSIGHT
 from src.analytics.query_types import STRUCTURED_TYPES
 from src.analyst_report import build_cohorts, build_user_insights, executive_summary
 from src.plan_types import QueryPlan
@@ -35,10 +36,30 @@ def build_distributions(hits: list, query_type: str) -> list[dict]:
     return [{"name": k, "count": counts[k]} for k, _, _ in buckets]
 
 
-def build_insights(query_type: str, hits: list, total: int | None, engine: str = "") -> list[str]:
+def build_insights(
+    query_type: str,
+    hits: list,
+    total: int | None,
+    engine: str = "",
+    *,
+    satisfaction_fallback: bool = False,
+    query_hint: str = "",
+    prompt_decomposition: dict | None = None,
+) -> list[str]:
     lines: list[str] = []
-    if engine == "satisfaction":
-        lines.append("Matched positive satisfaction phrases in customer messages.")
+    if engine == "decomposed_retrieval":
+        pd = prompt_decomposition or {}
+        n = len(pd.get("subtasks") or [])
+        mode = pd.get("combine_mode") or "union"
+        lines.append(
+            f"Query decomposed into {n} subtasks — semantic retrieval each, merged ({mode})."
+        )
+    elif satisfaction_fallback:
+        lines.append(SATISFACTION_FALLBACK_INSIGHT)
+    if query_hint:
+        lines.append(query_hint)
+    if engine == "satisfaction" and not satisfaction_fallback:
+        lines.append("Matched sentiment phrases in customer messages.")
     elif query_type in STRUCTURED_TYPES:
         lines.append("Results from structured facts (SQL), not semantic similarity.")
     if total == 0:
@@ -64,6 +85,12 @@ def build_drilldown_table(insights, hits) -> list[dict]:
             if m:
                 reopen = int(m.group(1))
         preview = (u.snippets[0][:120] + "…") if u.snippets else ""
+        matched_detail = getattr(h, "sub_queries_matched", None) if h else None
+        why_tooltip = ""
+        if matched_detail:
+            why_tooltip = "; ".join(
+                f"#{m.get('sub_query_id')}: {m.get('score', 0):.2f}" for m in matched_detail
+            )
         rows.append({
             "user_id": u.user_id,
             "rank": u.rank,
@@ -75,10 +102,54 @@ def build_drilldown_table(insights, hits) -> list[dict]:
             "reopen_count": reopen,
             "sentiment": u.sentiment,
             "why_matched": u.why_matched[0] if u.why_matched else "",
+            "why_matched_tooltip": why_tooltip,
             "evidence_preview": preview,
             "confidence": u.confidence,
         })
     return rows
+
+
+def generate_narrative(report: dict, plan: QueryPlan) -> str:
+    """Deterministic one-line summary; never raises."""
+    try:
+        n = report.get("total_user_count")
+        if n is None:
+            n = len(report.get("users") or [])
+        filters = plan.filters or {}
+        topics = filters.get("topics") or []
+        topic = topics[0].replace("_", " ") if topics else "the topic"
+        lenders = filters.get("lenders") or []
+        lender = lenders[0] if lenders else None
+        qualifiers = getattr(plan, "qualifiers", None) or []
+        qualifier = qualifiers[0] if qualifiers else None
+
+        parts = [f"Found {n} users"]
+        if qualifier:
+            parts.append(f"enquiring about {qualifier} {topic}")
+        elif topic and topic != "the topic":
+            parts.append(f"enquiring about {topic}")
+        if lender:
+            parts.append(f"from {str(lender).upper()}")
+
+        warnings: list[str] = []
+        relaxed = report.get("relaxation_applied") or getattr(plan, "relaxation_applied", None) or []
+        if relaxed:
+            warnings.append(
+                f"Note: {', '.join(relaxed)} filter relaxed — no results in range."
+            )
+        comp = report.get("comparative_table") or []
+        if comp:
+            top = comp[0]
+            warnings.append(
+                f"Top group: {top.get('group_label', '?')} ({top.get('user_count', 0)} users)."
+            )
+
+        body = ". ".join(parts) + "."
+        if warnings:
+            body += " " + " ".join(warnings)
+        return body
+    except Exception:
+        return ""
 
 
 def build_dashboard_report(
@@ -91,6 +162,10 @@ def build_dashboard_report(
     total: int | None,
     sql_preview: str,
     mode: str = "executive",
+    comparative_table: list | None = None,
+    funnel_users: list | None = None,
+    funnel_steps: list | None = None,
+    satisfaction_fallback: bool = False,
 ) -> dict[str, Any]:
     plan.query_mode = engine
     max_rows = 5000 if query_type in STRUCTURED_TYPES else 50
@@ -107,7 +182,7 @@ def build_dashboard_report(
         "intent": plan.intent,
         **{k: v for k, v in kpis.items() if k not in ("users_shown",)},
     }
-    return {
+    report = {
         "mode": mode,
         "query_type": query_type,
         "query_mode": engine,
@@ -126,7 +201,15 @@ def build_dashboard_report(
             "by_score_bucket": build_distributions(hits, query_type),
         },
         "distributions": build_distributions(hits, query_type),
-        "insights": build_insights(query_type, hits, total, engine),
+        "insights": build_insights(
+            query_type,
+            hits,
+            total,
+            engine,
+            satisfaction_fallback=satisfaction_fallback,
+            query_hint=getattr(plan, "query_hint", "") or "",
+            prompt_decomposition=getattr(plan, "prompt_decomposition", None) or {},
+        ),
         "drilldown_table": build_drilldown_table(insights, hits),
         "user_table": build_drilldown_table(insights, hits),
         "users": [
@@ -146,3 +229,15 @@ def build_dashboard_report(
             for u in insights
         ],
     }
+    if comparative_table is not None:
+        report["comparative_table"] = comparative_table
+    if funnel_users is not None:
+        report["funnel_users"] = funnel_users
+    if funnel_steps is not None:
+        report["funnel_steps"] = funnel_steps
+    report["total_user_count"] = total
+    report["relaxation_applied"] = getattr(plan, "relaxation_applied", None) or []
+    report["query_hint"] = getattr(plan, "query_hint", "") or ""
+    report["query_vague"] = getattr(plan, "query_vague", False)
+    report["narrative"] = generate_narrative(report, plan)
+    return report

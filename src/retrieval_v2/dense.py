@@ -1,19 +1,23 @@
 """Dense ANN retrieval on user_turns Chroma collection."""
 from __future__ import annotations
 
+import logging
 import numpy as np
 import chromadb
 
-from src.config import CHROMA_PATH, DENSE_TOP_K, MAX_CANDIDATE_RANK
+from src.config import CHROMA_PATH, DENSE_TOP_K, MAX_CANDIDATE_RANK, chroma_user_turn_collection_name
 from src.retrieval_v2.embeddings import embed_query
 
+# Back-compat alias (e5 collection name); prefer chroma_user_turn_collection_name().
 USER_TURN_COLLECTION = "user_turns_v1"
+logger = logging.getLogger(__name__)
 
 
-def get_user_turn_collection():
+def get_user_turn_collection(name: str | None = None):
+    coll_name = name or chroma_user_turn_collection_name()
     client = chromadb.PersistentClient(path=str(CHROMA_PATH))
     return client.get_or_create_collection(
-        name=USER_TURN_COLLECTION,
+        name=coll_name,
         metadata={"hnsw:space": "cosine"},
     )
 
@@ -62,17 +66,25 @@ def dense_search_global(
 ) -> list[tuple[str, float]]:
     top_k = top_k or DENSE_TOP_K
     collection = get_user_turn_collection()
-    qvec = np.array(embed_query(query), dtype=np.float32)
+    try:
+        qvec = np.array(embed_query(query), dtype=np.float32)
+    except Exception as exc:
+        logger.warning("Dense embed failed; skipping dense search: %s", exc)
+        return []
     n = min(top_k * 3, 200) if candidate_ids is None else min(len(candidate_ids), MAX_CANDIDATE_RANK)
 
     if candidate_ids is not None and len(candidate_ids) <= MAX_CANDIDATE_RANK:
         return dense_search_within(qvec, candidate_ids, top_k=top_k)
 
-    results = collection.query(
-        query_embeddings=[qvec.tolist()],
-        n_results=n,
-        include=["distances"],
-    )
+    try:
+        results = collection.query(
+            query_embeddings=[qvec.tolist()],
+            n_results=n,
+            include=["distances"],
+        )
+    except Exception as exc:
+        logger.warning("Dense Chroma query failed; skipping dense search: %s", exc)
+        return []
     if not results["ids"] or not results["ids"][0]:
         return []
 

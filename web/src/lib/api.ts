@@ -1,6 +1,12 @@
 // Next.js rewrites /api/* → FastAPI :8000 (see next.config.js)
 const API = process.env.NEXT_PUBLIC_API_URL || "/api";
 
+export type HitEvidence = {
+  matched_lines: string[];
+  match_reason: string;
+  full_chunk: string;
+};
+
 export type Hit = {
   user_id: string;
   chunk_id?: string;
@@ -12,8 +18,9 @@ export type Hit = {
   rerank_score?: number;
   topics: string;
   lenders: string;
+  match_reason?: string;
   contamination_flags?: string[];
-  evidence: string;
+  evidence: HitEvidence | string;
 };
 
 export type UserInsight = {
@@ -41,6 +48,7 @@ export type DrilldownRow = {
   reopen_count: number;
   sentiment: string;
   why_matched: string;
+  why_matched_tooltip?: string;
   evidence_preview: string;
   confidence: string;
 };
@@ -50,12 +58,17 @@ export type AnalystReport = {
   query_type?: string;
   query_mode?: string;
   engine?: string;
+  zero_hit?: boolean;
+  total_user_count?: number;
   analytics?: { description?: string; filters?: unknown[]; sql?: string };
   sql_preview?: string;
   executive_summary: string;
+  narrative?: string;
   kpis?: Record<string, number | string | null>;
   metrics: Record<string, number | string | null>;
   insights?: string[];
+  query_hint?: string;
+  query_vague?: boolean;
   cohorts: Record<string, { name: string; count: number; user_ids?: string[] }[]>;
   breakdowns?: Record<string, { name: string; count: number }[]>;
   distributions?: { name: string; count: number }[];
@@ -64,13 +77,118 @@ export type AnalystReport = {
   users: UserInsight[];
 };
 
+export type DecompositionFilters = {
+  topics: string[];
+  lenders: string[];
+  sentiment: string | null;
+  qualifiers: string[];
+  date_range: string | null;
+  must_cooccur: boolean;
+};
+
+export type PromptSubtask = {
+  id: number;
+  label: string;
+  semantic_query: string;
+  task_type?: string;
+  users_matched?: number;
+};
+
+export type PromptDecomposition = {
+  decomposed: boolean;
+  reason: string;
+  combine_mode: string;
+  subtasks: PromptSubtask[];
+  decomposer: string;
+  llm_raw?: string;
+  subtask_stats?: PromptSubtask[];
+};
+
+export type DecompositionResult = {
+  original_query: string;
+  planner: "gemini" | "heuristic";
+  semantic_query: string;
+  script_language: string;
+  user_intent_type: string;
+  filters: DecompositionFilters;
+  engine: string;
+  sql_preview: string | null;
+  warnings: string[];
+  skip_rerank: boolean;
+  prompt_decomposition?: PromptDecomposition;
+};
+
+export type SemanticSubQuery = {
+  id: number;
+  query: string;
+  weight: number;
+  dimension: string;
+  hits_count: number;
+};
+
+export type SemanticDecomposition = {
+  original_query: string;
+  language: string;
+  intent_summary: string;
+  threshold: number;
+  sub_queries: SemanticSubQuery[];
+  metadata_filters?: { lender?: string; lenders?: string[]; topics?: string[] };
+  min_similarity_threshold?: number;
+  fusion_mode?: string;
+  retrieval_profile?: string;
+  retrieval_debug?: Record<string, unknown>;
+};
+
+export type MatchExplanation = {
+  intent?: string | null;
+  topics?: string[];
+  sub_queries_matched?: { sub_query_id: number; score: number; weight: number }[];
+  lender_alias?: string | null;
+  confidence?: string;
+  semantic_score?: number;
+  rerank_score?: number | null;
+  lexical_contribution?: number;
+  retrieval_backend?: string;
+  fusion_mode?: string;
+  stage?: string;
+  summary?: string;
+};
+
+export type SemanticUser = {
+  user_id: string;
+  final_score: number;
+  best_turn_text: string;
+  sub_queries_matched: { sub_query_id: number; score: number; weight: number }[];
+  match_count: number;
+  rerank_score?: number;
+  match_explanation?: MatchExplanation;
+  lender?: string;
+};
+
+export function isSemanticDecomposition(d: unknown): d is SemanticDecomposition {
+  return (
+    typeof d === "object" &&
+    d !== null &&
+    "intent_summary" in d &&
+    "sub_queries" in d &&
+    !("planner" in d)
+  );
+}
+
 export type QueryResponse = {
   query: string;
   plan: Record<string, unknown>;
   answer: string;
+  narrative?: string;
+  date_warning?: string;
+  query_hint?: string;
+  decomposition?: DecompositionResult | SemanticDecomposition;
   total_user_count: number | null;
+  zero_hit?: boolean;
+  metadata_filters?: { lender?: string; lenders?: string[] };
   report?: AnalystReport;
   results: Hit[];
+  users?: SemanticUser[];
 };
 
 export async function postQuery(
@@ -90,39 +208,6 @@ export async function postQuery(
   } catch {
     throw new Error("API returned HTML — is FastAPI running on :8000? (./scripts/run_api.sh)");
   }
-}
-
-export async function postDebug(query: string, system = "auto"): Promise<Record<string, unknown>> {
-  const r = await fetch(`${API}/retrieve/debug`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, system, use_planner: true }),
-  });
-  const text = await r.text();
-  if (!r.ok) throw new Error(text.slice(0, 200));
-  return JSON.parse(text);
-}
-
-export async function getEvalQueries(): Promise<string[]> {
-  const r = await fetch(`${API}/eval/queries`);
-  if (!r.ok) throw new Error(await r.text());
-  return (await r.json()).query_ids;
-}
-
-export async function getEvalPool(queryId: string, annotator: string) {
-  const r = await fetch(`${API}/eval/pool?query_id=${queryId}&annotator=${encodeURIComponent(annotator)}`);
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
-}
-
-export async function submitEval(annotator: string, queryId: string, labels: Record<string, { grade: number }>) {
-  const r = await fetch(`${API}/eval/submit`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ annotator, query_id: queryId, labels }),
-  });
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
 }
 
 export async function getUser(userId: string) {

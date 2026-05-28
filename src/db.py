@@ -71,6 +71,10 @@ def _migrate_chunks(conn: sqlite3.Connection) -> None:
         conn.execute(
             "ALTER TABLE chunks ADD COLUMN taxonomy_version INTEGER NOT NULL DEFAULT 0"
         )
+    if cols and "sensitive_content" not in cols:
+        conn.execute(
+            "ALTER TABLE chunks ADD COLUMN sensitive_content INTEGER NOT NULL DEFAULT 0"
+        )
 
 
 def init_chunks_schema(conn: sqlite3.Connection) -> None:

@@ -49,11 +49,9 @@ def _has_plan_filters(plan: QueryPlan) -> bool:
 def _passes_overlap(plan: QueryPlan, query: str, hit, composite: float) -> bool:
     if composite >= 0.55:
         return True
-    if _has_plan_filters(plan):
-        return True
     text = extract_user_text(getattr(hit, "chunk_text", "") or "")
     overlap = _term_overlap(plan.semantic_query or query, text)
-    return overlap >= 0.2 or (overlap >= 0.1 and composite >= 0.4)
+    return overlap >= 0.2 or (overlap >= 0.12 and composite >= 0.38)
 
 
 def apply_relevance_gate(
@@ -76,7 +74,7 @@ def apply_relevance_gate(
     scored: list[tuple] = []
     for h in hits:
         if filter_topics and not chunk_user_matches_filter_topics(
-            getattr(h, "chunk_text", "") or "", filter_topics
+            getattr(h, "chunk_text", "") or "", filter_topics, regex_only=True
         ):
             continue
         s = _composite_score(h)
@@ -116,6 +114,8 @@ def apply_cohort_filter(hits: list, plan: QueryPlan, query: str) -> list:
         return hits
     out = []
     for h in hits:
-        if chunk_user_matches_filter_topics(getattr(h, "chunk_text", "") or "", filter_topics):
+        if chunk_user_matches_filter_topics(
+            getattr(h, "chunk_text", "") or "", filter_topics, regex_only=True
+        ):
             out.append(h)
     return out

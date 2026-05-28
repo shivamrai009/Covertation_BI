@@ -1,15 +1,25 @@
 """Contamination guards and audit metrics."""
 from __future__ import annotations
 
-from src.config import MIN_DENSE_SCORE, MIN_RERANK_SCORE, MIN_RRF_SCORE
-from src.metadata import chunk_user_matches_filter_topics
+import logging
+
+from src.config import ALLOW_FILTER_RELAXATION_V2, MIN_DENSE_SCORE, MIN_RERANK_SCORE, MIN_RRF_SCORE
+from src.metadata import (
+    chunk_user_matches_filter_lenders,
+    chunk_user_matches_filter_topics,
+    text_matches_qualifiers,
+    user_turn_cooccur_ok,
+)
+from src.plan_types import QueryPlan
+
+logger = logging.getLogger(__name__)
 
 
 def user_turn_matches_topics(text: str, filter_topics: list[str] | None) -> bool:
     if not filter_topics:
         return True
     wrapped = f"[user] {text}"
-    return chunk_user_matches_filter_topics(wrapped, filter_topics)
+    return chunk_user_matches_filter_topics(wrapped, filter_topics, regex_only=True)
 
 
 def audit_turn(
@@ -46,6 +56,35 @@ def audit_turn(
         flags.append("low_rerank_confidence")
         reject = True
     return not reject, flags
+
+
+def multi_condition_audit(text: str, plan: QueryPlan) -> tuple[bool, str, float]:
+    """
+    Post-rerank guard for lender+topic co-occurrence and qualifiers.
+    Returns (passes, reason, score_multiplier).
+    """
+    filters = plan.filters or {}
+    filter_topics = filters.get("topics") or []
+    filter_lenders = filters.get("lenders") or []
+    qualifiers = plan.qualifiers or []
+    strict = not ALLOW_FILTER_RELAXATION_V2
+    mult = 1.0
+
+    if plan.must_cooccur and filter_topics and filter_lenders:
+        if not user_turn_cooccur_ok(text, filter_topics, filter_lenders):
+            reason = "lender_topic_not_cooccurring_in_turn"
+            if strict:
+                return False, reason, 0.0
+            mult *= 0.5
+
+    for q in qualifiers:
+        if not text_matches_qualifiers(text, [q]):
+            reason = f"qualifier_missing:{q}"
+            if strict:
+                return False, reason, 0.0
+            mult *= 0.5
+
+    return True, "", mult
 
 
 _SERIOUS = frozenset({"topic_mismatch_user_line", "assistant_pollution"})

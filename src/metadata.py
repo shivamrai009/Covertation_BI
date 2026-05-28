@@ -13,6 +13,7 @@ from src.topic_classifier import detect_topics_embedding, load_topic_prototypes
 _compiled_topics: dict[str, list[re.Pattern]] = {}
 _compiled_lenders: dict[str, list[re.Pattern]] = {}
 _compiled_negative: list[re.Pattern] = []
+_compiled_positive: list[re.Pattern] = []
 _config_version: int = 0
 
 def _literal_to_regex(term: str) -> re.Pattern:
@@ -21,8 +22,19 @@ def _literal_to_regex(term: str) -> re.Pattern:
     return re.compile(escaped, re.IGNORECASE)
 
 
+def _topic_terms(cfg) -> list[str]:
+    if isinstance(cfg, dict):
+        return list(cfg.get("patterns") or []) + list(cfg.get("script_patterns") or [])
+    return list(cfg) if cfg else []
+
+
+def topic_keyword_terms(cfg) -> list[str]:
+    """Plain list or {patterns, script_patterns} entry from topics.yaml."""
+    return _topic_terms(cfg)
+
+
 def load_taxonomy(path: Path | None = None) -> dict:
-    global _compiled_topics, _compiled_lenders, _compiled_negative, _config_version
+    global _compiled_topics, _compiled_lenders, _compiled_negative, _compiled_positive, _config_version
     path = path or TOPICS_CONFIG
     with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f)
@@ -30,16 +42,19 @@ def load_taxonomy(path: Path | None = None) -> dict:
     _config_version = int(data.get("version", 1))
     if USE_TOPIC_EMBEDDINGS:
         load_topic_prototypes(path)
-    _compiled_topics = {
-        topic: [_literal_to_regex(t) for t in terms]
-        for topic, terms in (data.get("topics") or {}).items()
-    }
+    _compiled_topics = {}
+    for topic, cfg in (data.get("topics") or {}).items():
+        terms = _topic_terms(cfg)
+        _compiled_topics[topic] = [_literal_to_regex(t) for t in terms]
     _compiled_lenders = {
         lender: [_literal_to_regex(t) for t in terms]
         for lender, terms in (data.get("lenders") or {}).items()
     }
     _compiled_negative = [
         _literal_to_regex(t) for t in (data.get("negative_sentiment") or [])
+    ]
+    _compiled_positive = [
+        _literal_to_regex(t) for t in (data.get("positive_sentiment") or [])
     ]
     return data
 
@@ -105,8 +120,11 @@ def detect_lenders(text: str) -> list[str]:
 def detect_sentiment(text: str) -> str:
     if not _compiled_negative:
         load_taxonomy()
-    if any(p.search(text) for p in _compiled_negative):
+    lower = text.lower()
+    if any(p.search(lower) or p.search(text) for p in _compiled_negative):
         return "negative"
+    if any(p.search(lower) or p.search(text) for p in _compiled_positive):
+        return "positive"
     return "neutral"
 
 
@@ -149,15 +167,64 @@ def enrich_chunk(
     }
 
 
-def chunk_user_matches_filter_topics(chunk_text: str, filter_topics: Iterable[str]) -> bool:
+def chunk_user_matches_filter_topics(
+    chunk_text: str, filter_topics: Iterable[str], *, regex_only: bool = False
+) -> bool:
     """Retrieval guard: filtered topic must appear in user lines, not assistant-only."""
     if not filter_topics:
         return True
     user_text = extract_user_text(chunk_text)
     if not user_text.strip():
         return False
-    user_topics = set(detect_topics(user_text, only_topics=filter_topics))
+    if regex_only:
+        user_topics = set(detect_topics_regex(user_text, only_topics=filter_topics))
+    else:
+        user_topics = set(detect_topics(user_text, only_topics=filter_topics))
     return bool(user_topics & set(filter_topics))
+
+
+def chunk_user_matches_filter_lenders(user_text: str, filter_lenders: Iterable[str]) -> bool:
+    if not filter_lenders:
+        return True
+    if not user_text.strip():
+        return False
+    found = set(detect_lenders(user_text))
+    return bool(found & set(filter_lenders))
+
+
+QUALIFIER_TERMS: dict[str, list[str]] = {
+    "new": ["new", "fresh", "first time", "first-time", "naya", "nayi", "नया", "नई"],
+    "existing": ["existing", "current", "already have", "renew", "top up existing"],
+    "balance_transfer": ["balance transfer", "bt loan", "transfer loan"],
+    "top_up": ["top up", "top-up", "topup", "additional loan"],
+    "fresh": ["fresh", "new loan", "first loan"],
+}
+
+
+def text_matches_qualifiers(text: str, qualifiers: Iterable[str]) -> bool:
+    if not qualifiers:
+        return True
+    low = text.lower()
+    for q in qualifiers:
+        terms = QUALIFIER_TERMS.get(q, [q.replace("_", " ")])
+        if not any(t.lower() in low for t in terms):
+            return False
+    return True
+
+
+def user_turn_cooccur_ok(
+    text: str,
+    filter_topics: Iterable[str] | None,
+    filter_lenders: Iterable[str] | None,
+) -> bool:
+    """Lender AND topic must appear in the same user turn text."""
+    ft = list(filter_topics or [])
+    fl = list(filter_lenders or [])
+    if not ft or not fl:
+        return True
+    return chunk_user_matches_filter_topics(f"[user] {text}", ft) and chunk_user_matches_filter_lenders(
+        text, fl
+    )
 
 
 def topics_list(topics_str: str) -> list[str]:

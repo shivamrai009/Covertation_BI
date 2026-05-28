@@ -15,13 +15,62 @@ from src.config import (
     TOPICS_CONFIG,
     USE_TOPIC_EMBEDDINGS,
 )
-from src.embeddings import cosine_similarity, embed_passages, embedding_backend
+from src.embeddings import cosine_similarity
 
 _CACHE_DIR = PROJECT_ROOT / ".cache"
-_PROTOTYPE_CACHE = _CACHE_DIR / "topic_prototype_vectors.npz"
+# Topic prototypes are always E5 384-d (separate from Chroma EMBEDDING_BACKEND).
+_PROTOTYPE_CACHE = _CACHE_DIR / "topic_prototype_vectors_e5.npz"
+_TOPIC_EMBED_DIM = 384
 
 _topic_prototypes: dict[str, str] = {}
 _topic_vectors: dict[str, np.ndarray] | None = None
+_topic_st_model = None
+
+
+def _embed_for_topic_prototypes(texts: list[str], batch_size: int = 32) -> np.ndarray:
+    """
+    E5 passage embeddings for topic tagging only.
+    Must not use GEMINI_EMBEDDING_BACKEND — Chroma may use 768-d Gemini separately.
+    """
+    global _topic_st_model
+    from src.config import EMBEDDING_MODEL
+
+    if not texts:
+        return np.zeros((0, _TOPIC_EMBED_DIM), dtype=np.float32)
+
+    prefixed = [
+        f"passage: {t.strip()}" if t.strip() and not str(t).startswith("passage:")
+        else (t.strip() or " ")
+        for t in texts
+    ]
+
+    try:
+        if _topic_st_model is None:
+            from sentence_transformers import SentenceTransformer
+
+            try:
+                _topic_st_model = SentenceTransformer(EMBEDDING_MODEL, local_files_only=True)
+            except Exception:
+                _topic_st_model = SentenceTransformer(EMBEDDING_MODEL)
+        return np.array(
+            _topic_st_model.encode(
+                prefixed,
+                batch_size=batch_size,
+                show_progress_bar=len(texts) > 200,
+            ),
+            dtype=np.float32,
+        )
+    except Exception:
+        # Hashing fallback (same dim as typical E5 usage path)
+        from src.embeddings import embed_passages
+
+        return embed_passages(texts, batch_size=batch_size)
+
+
+def _topic_embedding_backend_label() -> str:
+    from src.config import EMBEDDING_MODEL
+
+    return f"sentence-transformers/{EMBEDDING_MODEL}"
 
 
 def _default_prototypes() -> dict[str, str]:
@@ -88,10 +137,6 @@ def _ensure_topic_vectors() -> dict[str, np.ndarray]:
     if not _topic_prototypes:
         load_topic_prototypes()
 
-    if "hashing-fallback" in embedding_backend():
-        _topic_vectors = {}
-        return _topic_vectors
-
     ids = list(_topic_prototypes.keys())
     texts = [_topic_prototypes[i] for i in ids]
 
@@ -100,14 +145,16 @@ def _ensure_topic_vectors() -> dict[str, np.ndarray]:
         try:
             cached = np.load(_PROTOTYPE_CACHE, allow_pickle=True)
             if list(cached["ids"]) == ids:
-                _topic_vectors = {
-                    ids[i]: cached["vectors"][i] for i in range(len(ids))
-                }
-                return _topic_vectors
+                vecs = cached["vectors"]
+                if vecs.ndim == 2 and vecs.shape[1] == _TOPIC_EMBED_DIM:
+                    _topic_vectors = {
+                        ids[i]: vecs[i] for i in range(len(ids))
+                    }
+                    return _topic_vectors
         except Exception:
             pass
 
-    matrix = embed_passages(texts)
+    matrix = _embed_for_topic_prototypes(texts)
     _topic_vectors = {ids[i]: matrix[i] for i in range(len(ids))}
     np.savez(
         _PROTOTYPE_CACHE,
@@ -132,7 +179,7 @@ def classify_topics_embedding(
 
     threshold = threshold if threshold is not None else TOPIC_EMBEDDING_THRESHOLD
     snippet = text.strip()[:2000]
-    vec = embed_passages([snippet])[0]
+    vec = _embed_for_topic_prototypes([snippet])[0]
 
     scored = []
     for topic_id, proto_vec in vectors.items():
@@ -174,7 +221,7 @@ def detect_topics_embedding_batch(
     ids = list(vectors.keys())
     proto = np.stack([vectors[i] for i in ids])
     snippets = [t.strip()[:2000] if t.strip() else " " for t in texts]
-    matrix = embed_passages(snippets, batch_size=64)
+    matrix = _embed_for_topic_prototypes(snippets, batch_size=64)
 
     results: list[list[str]] = []
     max_n = TOPIC_EMBEDDING_MAX_PER_CHUNK

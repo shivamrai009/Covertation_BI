@@ -8,7 +8,7 @@ from typing import Any
 
 from src.behavior_signals import extract_signals, risk_level
 from src.evidence_select import mmr_snippets, user_sentences
-from src.metadata import extract_user_text, topics_list, lenders_list
+from src.metadata import extract_user_text, topics_list, lenders_list, detect_topics_regex
 from src.plan_types import QueryPlan
 
 
@@ -30,21 +30,30 @@ class UserInsight:
 
 
 def _confidence(hit) -> tuple[str, float]:
-    rerank = getattr(hit, "rerank_score", 0) or 0
-    score = getattr(hit, "score", 0) or getattr(hit, "vector_score", 0) or 0
+    rerank = float(getattr(hit, "rerank_score", 0) or 0)
+    score = float(getattr(hit, "score", 0) or getattr(hit, "vector_score", 0) or 0)
+    vector = float(getattr(hit, "vector_score", 0) or 0)
     flags = getattr(hit, "contamination_flags", None) or []
-    raw = 0.5 * rerank + 0.3 * min(score, 1.0) + 0.2 * getattr(hit, "rrf_score", 0)
+    if rerank >= 0.05:
+        raw = 0.5 * rerank + 0.35 * min(score, 1.0) + 0.15 * getattr(hit, "rrf_score", 0)
+    else:
+        raw = 0.75 * vector + 0.25 * min(score, 1.0)
     if flags:
         raw *= 0.6
     if raw >= 0.55:
         return "high", round(raw, 2)
-    if raw >= 0.35:
+    if raw >= 0.38:
         return "medium", round(raw, 2)
     return "low", round(raw, 2)
 
 
 def _why_matched(query: str, plan: QueryPlan, hit, user_text: str) -> list[str]:
     reasons: list[str] = []
+    if getattr(plan, "query_mode", "") == "pure_semantic":
+        matched = getattr(hit, "sub_queries_matched", None) or []
+        match_count = len(matched) or getattr(hit, "hit_count", 1)
+        best_score = max((m.get("score", 0) for m in matched), default=getattr(hit, "vector_score", 0) or 0)
+        return [f"Matched {match_count} sub-queries · best score {best_score:.2f}"]
     if getattr(plan, "query_mode", "") == "satisfaction":
         reasons.append("Positive satisfaction language in customer message")
         return reasons[:4]
@@ -61,10 +70,13 @@ def _why_matched(query: str, plan: QueryPlan, hit, user_text: str) -> list[str]:
         return reasons[:4]
     ft = (plan.filters or {}).get("topics") or []
     fl = (plan.filters or {}).get("lenders") or []
-    ht = set(topics_list(hit.topics or ""))
+    user_topics = set(detect_topics_regex(user_text, only_topics=ft)) if ft else set()
+    ht = user_topics or set(topics_list(hit.topics or ""))
     hl = set(lenders_list(hit.lenders or ""))
-    if ft and ht & set(ft):
-        reasons.append(f"Topic match: {', '.join(sorted(ht & set(ft)))}")
+    if ft and user_topics & set(ft):
+        reasons.append(f"Topic in customer message: {', '.join(sorted(user_topics & set(ft)))}")
+    elif ft and ht & set(ft):
+        reasons.append(f"Indexed topic (verify in snippet): {', '.join(sorted(ht & set(ft)))}")
     if fl and hl & set(fl):
         reasons.append(f"Lender match: {', '.join(sorted(hl & set(fl)))}")
     if (plan.filters or {}).get("sentiment_proxy") == "negative" and hit.sentiment_proxy == "negative":
@@ -149,6 +161,13 @@ def build_metrics(query: str, plan: QueryPlan, insights: list[UserInsight], tota
 def executive_summary(query: str, plan: QueryPlan, metrics: dict, cohorts: dict) -> str:
     n = metrics.get("users_shown", 0)
     total = metrics.get("total_matching_users")
+    if total == 0 or (total is None and n == 0):
+        if getattr(plan, "query_mode", "") in ("pure_semantic", "comparative", "funnel"):
+            return (
+                f"**0** users matched your criteria for: *{query}*. "
+                f"No conversations met the required semantic similarity thresholds."
+            )
+        return f"**0** users matched your criteria for: *{query}*."
     if getattr(plan, "query_mode", "") == "satisfaction":
         return (
             f"**{total or n}** customers expressed positive satisfaction matching your query. "
@@ -168,6 +187,11 @@ def executive_summary(query: str, plan: QueryPlan, metrics: dict, cohorts: dict)
             count_line = f"Showing **{n}** of **{total}** matching customers"
     else:
         count_line = f"**{n}** customers match your criteria"
+    if getattr(plan, "query_mode", "") == "pure_semantic":
+        return (
+            f"**{total or n}** customers matched via weighted semantic similarity "
+            f"across decomposed sub-queries for: *{query}*."
+        )
     top_topic = (cohorts.get("by_topic") or [{}])[0]
     top_name = top_topic.get("name", "")
     extra = f" Top theme: **{top_name}** ({top_topic.get('count', 0)} in view)." if top_name else ""
@@ -281,6 +305,31 @@ def report_to_markdown(report: dict) -> str:
         report["executive_summary"],
         f"\nType: {report.get('query_type', '')} · Engine: {report.get('engine', '')}",
     ]
+    comp = report.get("comparative_table") or []
+    if comp:
+        total = report.get("total_user_count") or report.get("metrics", {}).get(
+            "total_matching_users"
+        )
+        labeled = sum(int(r.get("user_count") or 0) for r in comp)
+        top = comp[0]
+        lines.append(
+            f"\n**Top lender:** {top.get('group_label', '?')} "
+            f"({top.get('user_count', 0)} users"
+            + (f" of {labeled} with known lender" if labeled else "")
+            + ")."
+        )
+        lines.append("\n### By lender")
+        for i, row in enumerate(comp[:12], 1):
+            lines.append(
+                f"{i}. **{row.get('group_label', '?')}** — {row.get('user_count', 0)} users"
+            )
+        if total and labeled < int(total):
+            lines.append(
+                f"\n_{int(total) - labeled} retrieved users have no lender tag in the corpus._"
+            )
+    narrative = (report.get("narrative") or "").strip()
+    if narrative and not comp:
+        lines.append(f"\n{narrative}")
     kpis = report.get("kpis") or report.get("metrics") or {}
     for k in ("matching_users", "avg_score", "median_score", "high_risk_users"):
         if k in kpis and kpis[k] is not None:

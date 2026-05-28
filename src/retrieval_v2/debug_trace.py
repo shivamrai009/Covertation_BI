@@ -10,7 +10,7 @@ from src.retrieval_v2.dense import dense_search_global
 from src.retrieval_v2.engine import _all_message_ids, retrieve_v2
 from src.retrieval_v2.evidence import load_turn_metadata
 from src.retrieval_v2.fusion import reciprocal_rank_fusion
-from src.retrieval_v2.reranker import rerank_pairs
+from src.retrieval_v2.reranker import rerank
 from src.retrieval_v2.ranking import aggregate_user_scores
 
 
@@ -32,7 +32,7 @@ def retrieve_v2_debug(plan: QueryPlan, top_k: int | None = None) -> dict:
     meta = load_turn_metadata(fused_ids)
     bm25_map, dense_map = dict(bm25_hits), dict(dense_hits)
     rerank_in = [(mid, meta[mid]["text"]) for mid, _ in fused[:RERANK_CANDIDATES] if mid in meta]
-    reranked = rerank_pairs(q, rerank_in, top_n=RERANK_CANDIDATES)
+    reranked = rerank(q, rerank_in, plan, top_n=RERANK_CANDIDATES)
     rerank_map = dict(reranked)
 
     turns = []

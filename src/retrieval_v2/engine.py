@@ -1,6 +1,8 @@
 """Hybrid Retrieval V2 orchestrator."""
 from __future__ import annotations
 
+import logging
+
 from src.config import (
     ALLOW_FILTER_RELAXATION_V2,
     BM25_TOP_K,
@@ -12,14 +14,16 @@ from src.db import db_session
 from src.plan_types import QueryPlan
 from src.retrieval_v2.bm25 import bm25_search, build_bm25_index
 from src.retrieval_v2.candidates import resolve_candidates
-from src.retrieval_v2.contamination import audit_turn
+from src.retrieval_v2.contamination import audit_turn, multi_condition_audit
 from src.retrieval_v2.dense import dense_search_global
 from src.retrieval_v2.evidence import best_chunk_for_user, load_turn_metadata
 from src.retrieval_v2.fusion import reciprocal_rank_fusion
 from src.retrieval_v2.ranking import aggregate_user_scores
-from src.retrieval_v2.reranker import rerank_pairs
+from src.retrieval_v2.reranker import rerank
 from src.retrieval_v2.types import RetrievedHit
 from src.sql_builder import build_sql_where
+
+logger = logging.getLogger(__name__)
 
 
 def _all_message_ids() -> set[str]:
@@ -46,7 +50,7 @@ def retrieve_v2(plan: QueryPlan, top_k: int | None = None, *, cohort_mode: bool 
     query = plan.semantic_query or ""
     filter_topics = (plan.filters or {}).get("topics")
 
-    bm25_hits = bm25_search(query, candidate_ids=msg_candidates, top_k=BM25_TOP_K)
+    bm25_hits = bm25_search(query, candidate_ids=msg_candidates, top_k=BM25_TOP_K, plan=plan)
     dense_hits = dense_search_global(
         query, candidate_ids=msg_candidates, top_k=DENSE_TOP_K
     )
@@ -67,7 +71,7 @@ def retrieve_v2(plan: QueryPlan, top_k: int | None = None, *, cohort_mode: bool 
             continue
         rerank_input.append((mid, row["text"]))
 
-    reranked = rerank_pairs(query, rerank_input, top_n=min(rerank_cap, len(rerank_input)))
+    reranked = rerank(query, rerank_input, plan, top_n=min(rerank_cap, len(rerank_input)))
     rerank_map = dict(reranked)
 
     turn_rows: list[dict] = []
@@ -77,6 +81,11 @@ def retrieve_v2(plan: QueryPlan, top_k: int | None = None, *, cohort_mode: bool 
             continue
         dense_sc = dense_map.get(mid, 0.0)
         rerank_sc = rerank_map.get(mid, 0.0)
+        ok_mc, mc_reason, score_mult = multi_condition_audit(row["text"], plan)
+        if not ok_mc:
+            logger.debug("V2 reject %s: %s", mid, mc_reason)
+            continue
+        rerank_sc *= score_mult
         min_dense = 0.38 if broad_search and not filter_topics else None
         ok, flags = audit_turn(
             text=row["text"],

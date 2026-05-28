@@ -58,7 +58,7 @@ def ground_truth_user_ids(plan: QueryPlan) -> set[str]:
     Oracle ground truth stays chunk-based for comparable P/R/F1 across V1/V2.
     Use eval/qrels/manual_qrels.yaml for non-circular human labels.
     """
-    where, params = build_sql_where(plan, table="chunks")
+    where, params, _ = build_sql_where(plan, table="chunks")
     sql = f"SELECT user_id, chunk_text FROM chunks WHERE {where}"
     filter_topics = (plan.filters or {}).get("topics")
 

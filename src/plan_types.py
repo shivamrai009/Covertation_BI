@@ -17,3 +17,16 @@ class QueryPlan:
     planner_backend: str = "fallback"
     sql_preview: str = ""
     planner_note: str = ""
+    qualifiers: list[str] = field(default_factory=list)
+    must_cooccur: bool = False
+    user_intent_type: str = "general_information"
+    exclude_topics: list[str] = field(default_factory=list)
+    exclude_lenders: list[str] = field(default_factory=list)
+    relaxation_applied: list[str] = field(default_factory=list)
+    skip_rerank: bool = False
+    include_sensitive: bool = False
+    date_out_of_range: bool = False
+    date_warning: str = ""
+    query_vague: bool = False
+    query_hint: str = ""
+    prompt_decomposition: dict = field(default_factory=dict)
